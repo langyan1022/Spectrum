@@ -1,12 +1,22 @@
 import { build } from './projects/yue-spectrum/node_modules/vite/dist/node/index.js'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
-import { copyFile, mkdir, readFile } from 'node:fs/promises'
+import { copyFile, cp, mkdir, readFile } from 'node:fs/promises'
 import { wonders as worlds,spirits } from './projects/wonders-spectrum/src/catalog.js'
 
 const root=fileURLToPath(new URL('.',import.meta.url))
-const outDir=resolve(root,process.env.SPECTRUM_PREVIEW==='1'?'.review/lab/assets':'assets')
-const requested=process.argv.slice(2)
+const pages=process.argv[2]==='--pages'
+const site=resolve(root,'dist/Spectrum')
+const outDir=pages?resolve(site,'assets'):resolve(root,process.env.SPECTRUM_PREVIEW==='1'?'.review/lab/assets':'assets')
+const requested=process.argv.slice(pages?3:2)
+if(pages){
+  if(requested.length)throw Error('在线发布需要构建全部主题')
+  await mkdir(outDir,{recursive:true})
+  await copyFile(resolve(root,'index.html'),resolve(site,'index.html'))
+  for(const file of ['studio.css','frame.css','orbit.svg','covers']){
+    await cp(resolve(root,'assets',file),resolve(outDir,file),{recursive:true})
+  }
+}
 const selected=id=>!requested.length||requested.includes(id)
 const projects=['infinity','dragon','taiji','jian','kunpeng','siyu','feitian','yue','shui']
 const wonders=[...worlds,...spirits].map(world=>world.id)
@@ -28,7 +38,23 @@ if(selected('tides')){
   }
 }
 const withPlayer=selected('player')||spirits.some(({id})=>requested.includes(id))
-const embedded={}
+const embedded=pages?{__SPIRIT_COVERS__:'{}',__SPIRIT_BASE64__:'""'}:{}
+
+// 在线版的音乐、舞姿、原画和模型按场景加载。同一素材在多个场景中复用一个地址。
+// 星团潮汐的星点表仍由场景直接读取内嵌数据。
+function bundle(id,entry,name){
+  if(!pages||id==='tides')return {lib:{entry,name,formats:['iife'],fileName:()=>id+'.js'}}
+  return {
+    assetsInlineLimit:0,
+    rollupOptions:{
+      input:entry,preserveEntrySignatures:'strict',
+      output:{
+        format:'iife',name,inlineDynamicImports:true,entryFileNames:id+'.js',
+        assetFileNames:asset=>asset.names[0]?.endsWith('.gz')?'motion/[hash].bin':'media/[hash][extname]'
+      }
+    }
+  }
+}
 for(const id of [...projects,'tides',...worlds.map(w=>w.id),'spirits','player']){
   const included=id==='spirits'||id==='player'?withPlayer:selected(id)
   if(!included)continue
@@ -37,15 +63,18 @@ for(const id of [...projects,'tides',...worlds.map(w=>w.id),'spirits','player'])
   const world=wonders.includes(id)||id==='spirits'
   const entry=resolve(root,world?'projects/wonders-spectrum/src/scene.js':source[id]||'projects/'+folder+'/src/scene.js')
   const name={tides:'starSeeds',player:'Studio'}[id]||'SpectrumScene'
+  const alias={}
+  if(world)alias['@world']=resolve(root,'projects/wonders-spectrum/src/'+id+'.js')
+  if(pages||world)alias.three=resolve(root,'projects',pages?'yue-spectrum':'siyu-spectrum','node_modules/three')
   const output=await build({
     root,configFile:false,publicDir:false,logLevel:'error',
+    base:pages?'./':'/',
     define:id==='player'?embedded:{},
-    resolve:world?{alias:{'@world':resolve(root,'projects/wonders-spectrum/src/'+id+'.js'),
-      three:resolve(root,'projects/siyu-spectrum/node_modules/three')}}:{},
-    build:{outDir,write:id!=='spirits',emptyOutDir:false,target:'es2020',minify:'esbuild',reportCompressedSize:false,
-      lib:{entry,name,formats:['iife'],fileName:()=>id+'.js'}}
+    resolve:{alias},
+    build:{outDir,write:pages||id!=='spirits',emptyOutDir:false,target:'es2020',minify:'esbuild',reportCompressedSize:false,
+      ...bundle(id,entry,name)}
   })
-  if(id==='spirits'){
+  if(id==='spirits'&&!pages){
     const covers={}
     for(const theme of spirits){
       const jpg=await readFile(resolve(root,'assets/covers',theme.id+'.jpg'))

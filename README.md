@@ -1,8 +1,10 @@
 # 万象声境
 
-[下载离线播放器](https://github.com/langyan1022/Spectrum/releases/download/v1.0.0/Spectrum-Player.zip) · [浏览全部配乐演示](https://github.com/langyan1022/Spectrum/releases/tag/v1.0.0)
+[在线体验](https://langyan1022.github.io/Spectrum/) · [直达天门洞开](https://langyan1022.github.io/Spectrum/#heaven) · [下载离线播放器](https://github.com/langyan1022/Spectrum/releases/download/v1.0.0/Spectrum-Player.zip) · [浏览全部配乐演示](https://github.com/langyan1022/Spectrum/releases/tag/v1.0.0)
 
-解压后用 Chrome 或 Edge 打开 `Spectrum/index.html`，开启浏览器图形加速。按空格播放，按 T 选择主题，也可以把自己的音乐拖入页面。播放器支持离线使用，需要 WebGL 2。
+在线版按需加载音乐和场景。按空格播放，按 T 选择主题。把本地音乐拖入页面即可播放，音频只在浏览器中分析。
+
+离线版解压后用 Chrome 或 Edge 打开 `Spectrum/index.html`。两种版本都需要 WebGL 2，请开启浏览器图形加速。
 
 已经克隆仓库时，可以直接打开根目录的 [index.html](./index.html)。复制播放器到别处时，请将 `index.html` 和整个 `assets` 文件夹放在一起。
 
@@ -99,7 +101,9 @@
 
 ## 重新构建
 
-重新构建合并页需要 Node.js 24 和 npm。首次克隆后，在仓库根目录用 PowerShell 安装各项目的依赖并构建。
+网页版通过 [GitHub Pages 工作流](./.github/workflows/pages.yml) 自动发布。使用 Node.js 24 在根目录执行 `npm ci --prefix projects/yue-spectrum` 和 `node build.mjs --pages`，再运行 `python -m http.server 8734 --bind 127.0.0.1 --directory dist`，访问 [网页版预览](http://127.0.0.1:8734/Spectrum/)。网页只使用 `dist/Spectrum` 内的文件。
+
+重新构建离线合并页需要 Node.js 24 和 npm。首次克隆后，在仓库根目录用 PowerShell 安装各项目的依赖并构建。
 
 ```powershell
 foreach ($lock in Get-ChildItem -File -Path projects/*/package-lock.json) {

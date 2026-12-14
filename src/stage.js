@@ -2,8 +2,10 @@ const galaxyFiles=['particles','dynamics','renderer','cpu','camera']
 const tidesFiles=['filament-field','ejecta','galactic-motion','sharp-render','scene-control']
 let spiritURL
 function particleScript(){
+  const embedded=__SPIRIT_BASE64__
+  if(!embedded)return '<script src="assets/spirits.js"></script>'
   if(!spiritURL){
-    const bytes=Uint8Array.from(atob(__SPIRIT_BASE64__),c=>c.charCodeAt(0))
+    const bytes=Uint8Array.from(atob(embedded),c=>c.charCodeAt(0))
     spiritURL=URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}))
   }
   return '<script src="'+spiritURL+'"></script>'
