@@ -21,7 +21,7 @@ const stage=createStage({mount:$('#stage'),meter,hooks:{
     keydown:shortcut,pointermove:wake,pointerdown:outside,
     dragover:e=>e.preventDefault(),drop
   },
-  calls:audio.updateCalls,silence:audio.stopCalls,
+  calls:audio.updateCalls,silence:audio.stopCalls,track:audio.track,position:()=>meter.signal.position,notify,
   error(text){
     loading.hidden=true
     desired=stage.active?.theme
@@ -142,8 +142,10 @@ function select(theme,choice){
   const mode=Object.hasOwn(theme.modes||{},choice)?choice:modes.get(theme.id)||Object.keys(theme.modes||{})[0]||''
   closePanels()
   if(stage.active?.theme===theme&&stage.active.mode===mode&&desired===theme&&loading.hidden)return
-  if(stage.active?.theme===theme&&stage.active.scene.setPalette&&desired===theme&&loading.hidden){
-    stage.active.scene.setPalette(Object.keys(theme.modes).indexOf(mode))
+  if(stage.active?.theme===theme&&desired===theme&&loading.hidden&&
+    (stage.active.scene.setMode||stage.active.scene.setPalette)){
+    if(stage.active.scene.setMode)stage.active.scene.setMode(mode)
+    else stage.active.scene.setPalette(Object.keys(theme.modes).indexOf(mode))
     stage.active.mode=mode
     onReady(stage.active)
     return
@@ -254,8 +256,10 @@ function animate(now){
   const genre=stage.draw(dt)
   if(now-paint>40){
     paint=now
-    audio.render(stage.active?.theme.labels?.[genre])
     const active=stage.active
+    const dance=active?.theme.labels?.[genre]
+    const prefix=active?.theme.id==='lingwu'?(active.mode==='auto'?'随乐 · ':'舞姿 · '):''
+    audio.render(dance&&prefix+dance,active?.scene.sections)
     if(active&&$('#perform span').textContent!==active.actionLabel())updateAction()
   }
   requestAnimationFrame(animate)

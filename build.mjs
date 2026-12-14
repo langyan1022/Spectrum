@@ -18,7 +18,7 @@ if(pages){
   }
 }
 const selected=id=>!requested.length||requested.includes(id)
-const projects=['infinity','dragon','taiji','jian','kunpeng','siyu','feitian','yue','shui']
+const projects=['infinity','dragon','taiji','jian','kunpeng','siyu','feitian','yue','shui','lingwu']
 const wonders=[...worlds,...spirits].map(world=>world.id)
 for(const id of requested) if(!['player','galaxy','tides',...projects,...wonders].includes(id)) throw Error(id)
 if(selected('galaxy')){
@@ -37,7 +37,7 @@ if(selected('tides')){
     await copyFile(resolve(root,'projects/galaxy-spectrum/.review',name),resolve(output,name))
   }
 }
-const withPlayer=selected('player')||spirits.some(({id})=>requested.includes(id))
+const withPlayer=selected('player')||requested.includes('lingwu')||spirits.some(({id})=>requested.includes(id))
 const embedded=pages?{__SPIRIT_COVERS__:'{}',__SPIRIT_BASE64__:'""'}:{}
 
 // 在线版的音乐、舞姿、原画和模型按场景加载。同一素材在多个场景中复用一个地址。
@@ -55,14 +55,14 @@ function bundle(id,entry,name){
     }
   }
 }
-for(const id of [...projects,'tides',...worlds.map(w=>w.id),'spirits','player']){
-  const included=id==='spirits'||id==='player'?withPlayer:selected(id)
+for(const id of [...projects,'lingwu-score','tides',...worlds.map(w=>w.id),'spirits','player']){
+  const included=id==='lingwu-score'?selected('lingwu'):id==='spirits'||id==='player'?withPlayer:selected(id)
   if(!included)continue
   const folder=id==='dragon'?'dragon-phoenix':id+'-spectrum'
-  const source={tides:'src/seeds.js',player:'src/player.js'}
+  const source={tides:'src/seeds.js',player:'src/player.js','lingwu-score':'projects/lingwu-spectrum/src/score.js'}
   const world=wonders.includes(id)||id==='spirits'
   const entry=resolve(root,world?'projects/wonders-spectrum/src/scene.js':source[id]||'projects/'+folder+'/src/scene.js')
-  const name={tides:'starSeeds',player:'Studio'}[id]||'SpectrumScene'
+  const name={tides:'starSeeds',player:'Studio','lingwu-score':'LingwuScore'}[id]||'SpectrumScene'
   const alias={}
   if(world)alias['@world']=resolve(root,'projects/wonders-spectrum/src/'+id+'.js')
   if(pages||world)alias.three=resolve(root,'projects',pages?'yue-spectrum':'siyu-spectrum','node_modules/three')

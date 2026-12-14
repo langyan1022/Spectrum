@@ -5,6 +5,7 @@ html[data-mode=tides] body{background:radial-gradient(ellipse,#161227,#060710 82
 html[data-mode=tides] canvas{position:absolute;inset:0;mix-blend-mode:screen}
 #sky{pointer-events:none}
 body:active{cursor:grabbing}
+html[data-mode=lingwu] canvas{cursor:pointer}
 body.idle,body.idle canvas{cursor:none}
 canvas{outline:0}
 canvas[data-pulse]{cursor:pointer}

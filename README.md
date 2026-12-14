@@ -9,12 +9,12 @@
 
 <p align="center">
   <a href="https://langyan1022.github.io/Spectrum/#galaxy/sun"><strong>▶ 在线体验 · 银河</strong></a> ·
-  <a href="https://github.com/langyan1022/Spectrum/releases/download/v1.0.0/Spectrum-Player.zip">离线下载</a> ·
+  <a href="https://github.com/langyan1022/Spectrum/archive/refs/heads/main.zip">离线下载</a> ·
   <a href="./GUIDE.md">使用指南</a>
 </p>
 
 <p align="center">
-  <strong>万象声境</strong>　31 个频谱主题 · 17 首配乐<br>
+  <strong>万象声境</strong>　32 个频谱主题 · 18 首配乐<br>
   点击预览，按 <kbd>空格</kbd> 播放或拖入音乐。
 </p>
 
@@ -129,6 +129,15 @@
 </table>
 
 ## 乐舞
+
+<p align="center">
+  <a href="https://langyan1022.github.io/Spectrum/#lingwu/auto">
+    <picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/covers/lingwu.jpg"><img width="640" src="./previews/gallery/lingwu.webp" alt="白狐在星河下展袖，三位舞者踏水而来，扇舞接续旋律"></picture><br>
+    <strong>▶ 流光三叠 · 随乐</strong>
+  </a><br>
+  <sub>拖入一首歌，舞者随乐句交替。按回车，花瓣在水面上荡开涟漪。</sub><br>
+  <a href="https://langyan1022.github.io/Spectrum/#lingwu/fox">白狐引</a>　·　<a href="https://langyan1022.github.io/Spectrum/#lingwu/trio">三姝行</a>　·　<a href="https://langyan1022.github.io/Spectrum/#lingwu/fan">紫罗扇</a>
+</p>
 
 <table>
 <tr>
@@ -308,7 +317,7 @@
 
 动图来自播放器实录，部分动作通过互动按钮触发。想听配乐，可以观看 [八景联播](https://github.com/langyan1022/Spectrum/releases/download/v1.0.0/Spirits.mp4) 或浏览 [全部 33 段演示](https://github.com/langyan1022/Spectrum/releases/tag/v1.0.0)。
 
-使用支持 WebGL 2 的浏览器并开启图形加速。下载离线版后，解压并打开 `Spectrum/index.html`。源码构建、原版网页与操作说明见 [使用指南](./GUIDE.md)，三维模型来源见 [素材说明](./projects/wonders-spectrum/CREDITS.md)。
+使用支持 WebGL 2 的浏览器并开启图形加速。下载离线版后，解压并打开 `Spectrum-main/index.html`。源码构建、原版网页与操作说明见 [使用指南](./GUIDE.md)，三维模型来源见 [素材说明](./projects/wonders-spectrum/CREDITS.md)。
 
 <p align="center">
   <a href="https://langyan1022.github.io/Spectrum/#galaxy/sun">进入银河</a> ·

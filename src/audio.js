@@ -17,7 +17,7 @@ export function label(el,name,icon,key){
 function timeline(){
   const peaks=$('#peaks'),ink=peaks.getContext('2d')
   const timeline=$('.timeline'),seek=$('#seek'),now=$('#now'),total=$('#total')
-  let wave,sequence=0,last=-1
+  let wave,sequence=0,last=-1,lastSections
   async function read(track){
     const job=++sequence
     wave=null
@@ -45,7 +45,7 @@ function timeline(){
     if(top>0)for(let i=0;i<length;i++)wave[i]=(wave[i]/top)**.72
     last=-1
   }
-  function render(media){
+  function render(media,sections){
     const duration=Number.isFinite(media.duration)?media.duration:0
     const at=duration?media.currentTime/duration:0
     const w=peaks.clientWidth*2,h=peaks.clientHeight*2
@@ -54,7 +54,8 @@ function timeline(){
     if(now.textContent!==current)now.textContent=current
     if(total.textContent!==end)total.textContent=end
     const x=Math.round(at*w)
-    if(last===x&&peaks.width===w&&peaks.height===h)return
+    if(last===x&&lastSections===sections&&peaks.width===w&&peaks.height===h)return
+    lastSections=sections
     last=x
     if(peaks.width!==w||peaks.height!==h){peaks.width=w;peaks.height=h}
     seek.value=at*10000
@@ -62,14 +63,22 @@ function timeline(){
     timeline.style.setProperty('--progress',100*at+'%')
     ink.clearRect(0,0,w,h)
     const step=w>1500?8:7
+    let part=0
     for(let i=0;i<w;i+=step){
       let value=0
       if(wave){
         for(let j=Math.floor(i/w*wave.length);j<Math.min(wave.length,(i+step)/w*wave.length);j++)value=Math.max(value,wave[j])
       }
       const size=Math.max(3,Math.round(h*.9*value))
-      ink.fillStyle=i<x?'#ffe0a9':'rgba(226,234,255,.51)'
+      while(sections?.[part+1]&&sections[part+1].start<=i/w*duration)part++
+      const color=sections?.[part]?.color
+      ink.fillStyle=color?color+(i<x?'ff':'aa'):i<x?'#ffe0a9':'rgba(226,234,255,.51)'
       ink.fillRect(i,(h-size)/2,3.5,size)
+    }
+    if(sections&&duration)for(const section of sections){
+      if(!section.start)continue
+      ink.fillStyle=section.color
+      ink.fillRect(Math.round(section.start/duration*w)-1,0,2,h)
     }
   }
   return {read,render}
@@ -78,7 +87,7 @@ function timeline(){
 export function audioPlayer(meter,notify,close){
   const media=$('audio'),songs=tracks(),volume=$('#volume'),voice=$('#voice')
   const files=$('#files'),seek=$('#seek'),view=timeline(),equalizer=$('#equalizer').getContext('2d')
-  let current,context,output,muted=false,calls,wind,effect
+  let current,context,output,muted=false,calls,wind,effect,loading
   const effects=new Map([['dragon',{name:'龙吟凤鸣',level:+voice.value}],['herd',{name:'掠风声',level:.38}]])
   function selectEffect(id){
     effect=effects.get(id)
@@ -113,7 +122,10 @@ export function audioPlayer(meter,notify,close){
     graph()
     media.play().catch(e=>{if(e.name!=='AbortError')notify('无法播放，请选择浏览器支持的音乐文件。')})
   }
-  function toggle(){media.paused?play():media.pause()}
+  function toggle(){
+    if(loading){loading.start=!loading.start;syncPlay();return}
+    media.paused?play():media.pause()
+  }
   function mute(){
     if(+volume.value===0){volume.value=.64;muted=false}
     else muted=!muted
@@ -126,7 +138,7 @@ export function audioPlayer(meter,notify,close){
       cover.src=coverFor(track.theme)
       cover.alt=''
       name.textContent=track.name
-      detail.textContent=track.bpm?track.bpm+' BPM':'本地音乐'
+      detail.textContent=track.bpm?track.bpm+' BPM':track.id?'原声':'本地音乐'
       row.setAttribute('aria-current',String(current===i))
       row.append(cover,name,detail)
       row.onclick=()=>{select(i);close()}
@@ -138,16 +150,34 @@ export function audioPlayer(meter,notify,close){
     const name=(dance||track.credit)+(track.bpm?' · '+track.bpm+' BPM':'')
     if($('#detail').textContent!==name)$('#detail').textContent=name
   }
-  function select(index,start=true){
+  async function select(index,start=true){
     current=(index+songs.length)%songs.length
     const track=song()
+    loading=null
     stopCalls()
     meter.reset()
-    media.src=track.src
     $('#song').textContent=track.name
     $('#cover').src=coverFor(track.theme)
     info()
     renderList()
+    if(!track.src){
+      const request=loading={start}
+      media.pause()
+      media.removeAttribute('src')
+      media.load()
+      syncPlay()
+      try{
+        track.pending??=track.load()
+        track.src=await track.pending
+      }catch(error){
+        if(loading===request){loading=null;syncPlay();notify(error.message)}
+        return
+      }finally{track.pending=null}
+      if(loading!==request)return
+      start=request.start
+      loading=null
+    }
+    media.src=track.src
     if(start)play()
     view.read(track).catch(()=>{if(track===song())notify('无法读取波形，仍可使用进度条。')})
     view.render(media)
@@ -169,7 +199,10 @@ export function audioPlayer(meter,notify,close){
     close()
   }
   const move=by=>select(current+by)
-  const syncPlay=()=>label($('#play'),media.paused?'播放':'暂停',media.paused?'play':'pause','空格')
+  const syncPlay=()=>{
+    const playing=loading?loading.start:!media.paused
+    label($('#play'),playing?'暂停':'播放',playing?'pause':'play','空格')
+  }
   media.onplay=syncPlay
   media.onpause=()=>{stopCalls();syncPlay()}
   media.onended=()=>move(1)
@@ -206,8 +239,8 @@ export function audioPlayer(meter,notify,close){
     if(!calls)calls=createCalls(context,output,media,voice,notify)
     calls.update(view,meter.signal,song().id==='thunder'?0:song().id==='mist'?1:2)
   }
-  function render(dance){
-    view.render(media)
+  function render(dance,sections){
+    view.render(media,sections)
     info(dance)
     equalizer.clearRect(0,0,56,36)
     equalizer.fillStyle='#ffe0a9'

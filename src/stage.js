@@ -18,7 +18,7 @@ function createFrame(theme){
   frame.tabIndex=-1
   const files=theme.id==='galaxy'?galaxyFiles.map(id=>'galaxy/'+id)
     :theme.id==='tides'?['tides',...tidesFiles.map(id=>'tides/'+id)]:[theme.kind||theme.id]
-  const scripts=theme.collection==='spirits'?particleScript():files.map(id=>'<script src="assets/'+id+'.js"></script>').join('')
+  const scripts=theme.kind==='spirits'?particleScript():files.map(id=>'<script src="assets/'+id+'.js"></script>').join('')
   frame.srcdoc='<!doctype html><html lang="zh" data-mode="'+theme.id+'">'+
     '<meta charset="utf-8"><link rel="stylesheet" href="assets/frame.css"><body>'+
     '<main><canvas tabindex="0" aria-label="'+theme.name+'"></canvas></main>'+
@@ -28,7 +28,7 @@ function createFrame(theme){
   return frame
 }
 
-async function prepare(frame,theme,mode,updateCalls){
+async function prepare(frame,theme,mode,updateCalls,hooks){
   const win=frame.contentWindow,doc=win.document
   const $=s=>doc.querySelector(s)
   const canvas=$('canvas'),root=$('main'),orbit=$('#orbit'),fly=$('#fly')
@@ -57,6 +57,7 @@ async function prepare(frame,theme,mode,updateCalls){
     if(theme.id==='dragon')scene=await make(canvas,['dragon','duet','phoenix'].indexOf(mode),updateCalls)
     else if(theme.id==='herd')scene=await make(canvas,updateCalls)
     else if(theme.id==='taiji')scene=await make(canvas,$('#reading'))
+    else if(theme.id==='lingwu')scene=await make(canvas,mode,hooks)
     else if(theme.id==='shui'||theme.id==='yue')scene=await make(canvas,mode)
     else scene=await make(canvas)
     if(theme.kind==='siyu')scene.select(theme.index)
@@ -112,7 +113,7 @@ export function createStage({mount,meter,hooks}){
       for(const [name,handler] of Object.entries(hooks.events))win.addEventListener(name,handler,true)
       const next=await prepare(frame,theme,mode,view=>{
         if(active?.frame===frame)hooks.calls(view)
-      })
+      },hooks)
       if(transaction!==sequence)return
       next.quiet(hooks.clean(),hooks.idle())
       next.draw(.016,meter.signal,meter.raw)

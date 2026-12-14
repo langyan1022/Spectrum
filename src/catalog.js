@@ -24,10 +24,16 @@ export const coverFor=id=>covers[id]??'assets/covers/'+id+'.jpg'
 const core={binary:'双星',taiji:'太极',flow:'交织',prism:'棱晶',classic:'大脑'}
 const dances={auto:'随音乐',modern:'科目三',street:'街舞'}
 const danceNames=['长袖引月','旋裳流光','交叉踏拍','摇肩律动','双扇流霞','长裙回旋','凌空踏月','科目三','侧步变向','街舞律动']
+const lingwu={
+  id:'lingwu',name:'流光三叠',collection:'spirits',action:'花雨',track:'violetFan',
+  modes:{auto:'随乐',fox:'白狐引',trio:'三姝行',fan:'紫罗扇'},
+  labels:['白狐引','三姝行','紫罗扇']
+}
 export const themes=[
   {id:'galaxy',name:'银河 · 星系漩涡',action:'穿行',track:'tidal',modes:{sun:'日冕',ice:'冰潮',violet:'绛紫'}},
   {id:'tides',name:'星团潮汐',action:'换色',track:'dust',modes:{dusk:'暮光',ice:'冰潮',ember:'余烬'}},
-  ...spirits.map(theme=>({...theme,collection:'spirits'})),
+  lingwu,
+  ...spirits.map(theme=>({...theme,collection:'spirits',kind:'spirits'})),
   ...wonders.map(theme=>({...theme,collection:'wonders'})),
   {id:'aura',kind:'infinity',name:'正无穷 · 灵气',action:'共振',track:'glow',modes:core},
   {id:'beam',kind:'infinity',name:'正无穷 · 光束',action:'共振',track:'synapse',modes:core},
@@ -41,8 +47,22 @@ export const themes=[
   {id:'shui',name:'水月之灵',action:'共舞',track:'spring',modes:dances,
     labels:['水袖回旋','旋裳逐流','交叉踏浪','摇肩律动','双扇逐波','回身漾水','凌空点水','科目三','侧步变向','街舞律动']}
 ]
+// 单独载入《紫罗扇》，其他曲目播放时无需读取这段配乐。
+function loadScore(){
+  return new Promise((resolve,reject)=>{
+    const script=document.createElement('script')
+    script.src='assets/lingwu-score.js'
+    script.onload=()=>{
+      script.remove()
+      if(typeof window.LingwuScore==='string')resolve(window.LingwuScore)
+      else reject(Error('《紫罗扇》配乐文件无法读取。'))
+    }
+    script.onerror=()=>{script.remove();reject(Error('无法读取《紫罗扇》配乐，请检查 assets 目录。'))}
+    document.head.append(script)
+  })
+}
 export function tracks(){
-  return [
+  const library=[
     ['tidal','Tidal Drift','潮汐漫游',94,tidal,'galaxy'],
     ['dust','Dust Echoes','星尘回声',112,dust,'tides'],
     ['blue','Blue Meridian','蔚蓝子午线',81,blue,'galaxy'],
@@ -61,4 +81,6 @@ export function tracks(){
     ['pulse','逐电','电子鼓与弦乐',134,pulse,'yue'],
     ['spring','听泉','水滴与拨弦',84,spring,'shui']
   ].map(([id,name,credit,bpm,src,theme])=>({id,name,credit,bpm,src,theme}))
+  library.push({id:lingwu.track,name:'紫罗扇',credit:'流光三叠',theme:lingwu.id,load:loadScore})
+  return library
 }

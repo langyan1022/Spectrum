@@ -6,6 +6,10 @@ __pycache__/
 .env
 .env.*
 
+# 本地舞蹈原片与含原声的独立播放器。
+/originals/跳舞video/
+/流光三叠.html
+
 # 配乐演示随 GitHub Release 分发。
 /previews/*.mp4
 /projects/*/*.mp4

@@ -32,7 +32,7 @@ async function serve(port,directory,legacy=false){
   })
   server.listen(port,'127.0.0.1',()=>console.log('http://127.0.0.1:'+port+'/'))
 }
-await serve(8733,home)
+await serve(Number(process.env.SPECTRUM_PORT||8733),home)
 if(process.argv.includes('--legacy')){
   const entries={8716:'galaxy-spectrum',8717:'infinity-spectrum/web',8718:'dragon-phoenix/web',
     8719:'taiji-spectrum/web',8721:'jian-spectrum/web',8723:'kunpeng-spectrum/web',8725:'yue-spectrum/web',

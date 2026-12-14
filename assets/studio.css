@@ -106,8 +106,11 @@ dialog::backdrop{background:#01050bcc}
 #gallery .heading{position:sticky;top:-24px;background:#080d17;z-index:1}
 #cards button span{text-wrap:balance}
 @media (min-width:651px) and (min-height:521px){
-  #gallery[data-group=all] #cards button:first-child{grid-column:span 2;aspect-ratio:auto}
+  #gallery[data-group=all] #cards:not(:has([data-theme=lingwu])) button:first-child{grid-column:span 2;aspect-ratio:auto}
   #gallery:is([data-group=wonders],[data-group=spirits]) #cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+  #gallery[data-group=spirits] #cards:has([data-theme=lingwu]){grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  #gallery[data-group=spirits]:has([data-theme=lingwu]){width:min(1040px,93vw,127vh)}
+  #gallery[data-group=spirits] #cards:has([data-theme=lingwu]) button{aspect-ratio:1.86}
 }
 @media (min-width:1051px){
   #gallery[data-group=all] #cards button{padding:10px 12px;font-size:16px}
@@ -147,7 +150,8 @@ dialog::backdrop{background:#01050bcc}
   #queue{bottom:calc(162px + env(safe-area-inset-bottom));max-height:min(66dvh,calc(100dvh - 180px))}
   dialog{padding:12px 15px 20px;width:96vw}
   #cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  #gallery[data-group=all] #cards button:first-child{grid-column:span 2;aspect-ratio:2.6}
+  #gallery[data-group=all] #cards:not(:has([data-theme=lingwu])) button:first-child{grid-column:span 2;aspect-ratio:2.6}
+  #gallery[data-group=spirits] #cards button[data-theme=lingwu]{grid-column:span 2;aspect-ratio:2.23}
   #cards button{padding:9px;font-size:clamp(13px,3.82vw,16px);letter-spacing:.035em}#cards svg{width:18px;top:7px;right:7px}
   .heading{margin-bottom:8px}h2{font-size:18px}
 }

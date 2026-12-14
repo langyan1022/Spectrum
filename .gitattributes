@@ -4,6 +4,8 @@
 *.npz binary
 *.glb binary
 *.mp3 binary
+*.mp4 binary
+*.m4a binary
 *.webm binary
 *.png binary
 *.jpg binary

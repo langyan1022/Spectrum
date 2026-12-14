@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050b18">
+<title>流光三叠 · 万象声境</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6.2 4a1 1 0 0 1 1.6-.9l13 8a1.1 1.1 0 0 1 0 1.8l-13 8a1 1 0 0 1-1.6-.9Z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5.5 4h4.6v16H5.5zm8.4 0h4.6v16h-4.6z"/></symbol>
+  <symbol id="prev" viewBox="0 0 24 24"><path d="M5 5v14M19 5 8 12l11 7Z"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7-11 7Z"/></symbol>
+  <symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="exit" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"/></symbol>
+  <symbol id="hide" viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.4"/></symbol>
+  <symbol id="sound" viewBox="0 0 24 24"><path d="M2 9h4l5-4v14l-5-4H2zm13-.5q4 3.5 0 7M18 5.5q7 6.5 0 13"/></symbol>
+  <symbol id="mute" viewBox="0 0 24 24"><path d="M2 9h4l5-4v14l-5-4H2zm14 1 5 5m-5 0 5-5"/></symbol>
+  <symbol id="loop" viewBox="0 0 24 24"><path d="M3 13V9a3 3 0 0 1 3-3h13l-3-3m3 3-3 3m5 2v4a3 3 0 0 1-3 3H5l3 3m-3-3 3-3"/></symbol>
+  <symbol id="note" viewBox="0 0 24 24"><path d="M9 17V6l11-2v11M9 9l11-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="17" cy="15.5" rx="3" ry="2.5"/></symbol>
+  <symbol id="petal" viewBox="0 0 24 24"><path d="M12 20Q2 11 12 2Q22 11 12 20Zm0 0Q2 19 2 7q4 1 5 3m5 10q10-1 10-13-4 1-5 3M3 19q9 4 18 0"/></symbol>
+  <symbol id="rhythm" viewBox="0 0 24 24"><path d="M2 10v4m5-8v12m5-16v20m5-15v10m5-7v4"/></symbol>
+</svg>
+<main>
+  <canvas aria-label="音乐粒子舞台，点击洒下花雨"></canvas>
+  <header>
+    <h1>流光三叠<span>乐舞</span></h1>
+    <nav aria-label="选择舞段">
+      <button id="auto" aria-pressed="true" title="随乐选舞 · A"><svg><use href="#rhythm"/></svg>随乐</button>
+      <button type="button" data-id="fox"><small>壹</small>白狐引</button>
+      <button type="button" data-id="trio"><small>贰</small>三姝行</button>
+      <button type="button" data-id="fan"><small>叁</small>紫罗扇</button>
+    </nav>
+    <div class="tools">
+      <button id="bloom" title="花雨 · 回车"><svg><use href="#petal"/></svg></button>
+      <button id="clean" title="隐藏控件 · H"><svg><use href="#hide"/></svg></button>
+      <button id="screen" title="全屏 · F"><svg><use href="#full"/></svg></button>
+    </div>
+  </header>
+  <output role="status">正在展开舞台</output>
+  <footer>
+    <div class="line">
+      <time id="at">0:00</time>
+      <div class="ruler">
+        <div id="phrases" aria-hidden="true"></div>
+        <input type="range" id="seek" aria-label="舞蹈进度" min="0" max="1" value="0" step=".001">
+      </div>
+      <time id="length">0:00</time>
+    </div>
+    <div class="desk">
+      <div class="source">
+        <button id="load" title="选择本地音乐"><svg><use href="#note"/></svg><span>导入音乐</span></button>
+        <input id="file" type="file" accept="audio/*,.flac,.m4a,.mp3,.wav,.ogg" hidden>
+        <button id="original" hidden>恢复原声</button>
+        <span class="credit">原声</span>
+      </div>
+      <div class="transport">
+        <button id="back" title="上一支舞 · ←"><svg><use href="#prev"/></svg></button>
+        <button id="toggle" title="播放 · 空格"><svg><use href="#play"/></svg></button>
+        <button id="ahead" title="下一支舞 · →"><svg><use href="#next"/></svg></button>
+      </div>
+      <div class="right">
+        <button id="mode" title="切换播放方式 · L"><svg><use href="#loop"/></svg><span>三舞连播</span></button>
+        <button id="volumeBtn" title="静音 · M"><svg><use href="#sound"/></svg></button>
+        <input type="range" id="volume" aria-label="音量" min="0" max="1" step=".01" value=".58">
+      </div>
+    </div>
+  </footer>
+</main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
