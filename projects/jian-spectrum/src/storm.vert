@@ -1,0 +1,33 @@
+vec4 anchor,axis,across;
+float radiance;
+void procession(){
+  float id=float(gl_InstanceID);
+  float row=floor(id/64.);
+  float lane=mod(id,64.);
+  vec2 jitter=vec2(hash(vec2(id,67.)),hash(vec2(id,33.)));
+  float band=levels[gl_InstanceID%64];
+  float start=.809+row*.045+.176*jitter.x;
+  float u=clamp((age-start)/1.33,0.,1.);
+  float drive=u*u*(1.82-.82*u);
+  float turn=smoothstep(.03,.77,age);
+  float spread=fract(row*.618+.101*jitter.y);
+  float phase=(lane+.15*jitter.x+.358*row)*TAU/64.+.13*spread;
+  float a=phase+.34*(1.-turn)-.16*drive+.057*sin(spin+.83*row);
+  vec2 ray=dir(a)*vec2(1.68*narrow,1.);
+  float r=.48+1.81*spread+.061*jitter.x;
+  r*=1.+.85*(1.-turn)+.036*band;
+  float z=mix(-1.31-.151*row-1.12*jitter.x,5.72,drive);
+  float cold=step(.64,fract(row*.375+.12*jitter.x));
+  float shine=pow(jitter.y,2.);
+  float l=(.202+.41*shine+.14*spread+.05*band)*(.89+.31*drive);
+  float fan=mix(.77,.092,turn)+.22*spread;
+  vec3 forward=normalize(vec3(normalize(ray)*fan+vec2(.045*sin(phase*6.),-.16*jitter.y),1.));
+  vec3 lateral=vec3(normalize(ray).yx*vec2(-1.,1.),0.);
+  float roll=.63*sin(phase*5.+row)+.36*drive;
+  across=vec4(l*(lateral*cos(roll)+cross(forward,lateral)*sin(roll)),drive);
+  anchor=vec4(ray*r,z,.31+.46*band+.23*turn);
+  axis=vec4(forward*l,cold);
+  radiance=(.092+.65*shine+.155*band)*smoothstep(.16,.78,age-.008*row);
+  radiance*=smoothstep(.25,.69,r)*(1.-smoothstep(4.17,4.56,z));
+  radiance*=.63+.37*smoothstep(-3.,2.,z);
+}

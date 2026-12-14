@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Orbitone · 星系频谱</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' fill='%2303060c' rx='10'/%3E%3Cg fill='none' stroke='%23ffd39b' stroke-width='2.5' transform='rotate(-33 22 22)'%3E%3Cellipse cx='22' cy='22' rx='20' ry='11'/%3E%3Cellipse cx='22' cy='22' rx='14' ry='7' transform='rotate(-18 22 22)'/%3E%3Ccircle cx='22' cy='22' r='3' fill='%23ffd39b'/%3E%3C/g%3E%3C/svg%3E">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<!--SYMBOLS-->
+  <symbol id="i-flight" viewBox="0 0 24 24"><path d="M4 11 19.6 4.4 13 20l-2.3-6.7L4 11Zm6.7 2.3 4-4M4.3 16.7 2 19m5.5-1.5-3 3"/></symbol>
+  <symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 7h11m4 0h3M3 17h4m4 0h10"/><circle cx="16" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/></symbol>
+  <symbol id="i-queue" viewBox="0 0 24 24"><path d="M3 5h18M3 11h10M3 17h7m6-3 5 3-5 3Z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+</svg>
+<div class="shell">
+  <main class="stage" id="stage" aria-label="三维星系频谱">
+    <canvas id="galaxy" tabindex="0" aria-label="拖动旋转，滚轮或双指缩放，双击还原。方向键旋转，Home 键还原。"></canvas>
+  </main>
+  <header class="chrome">
+    <div class="brand" aria-label="Orbitone 星系频谱">
+      <svg class="mark" viewBox="0 0 44 44" aria-hidden="true">
+        <g transform="rotate(-33 22 22)" fill="none" stroke="currentColor">
+          <ellipse cx="22" cy="22" rx="21" ry="12.4"/>
+          <ellipse cx="22" cy="22" rx="16" ry="9.7" transform="rotate(-13 22 22)"/>
+          <ellipse cx="22" cy="22" rx="11" ry="6.5" transform="rotate(-25 22 22)"/>
+          <circle cx="22" cy="22" r="3.9" fill="currentColor" stroke="none"/>
+        </g>
+      </svg>
+      <strong>Orbitone</strong>
+    </div>
+    <div class="tools">
+      <button class="flight" id="fly" aria-pressed="false" aria-label="穿行模式" title="沿星盘飞行"><svg><use href="#i-flight"/></svg><span>穿行</span></button>
+      <button class="import" id="import"><svg><use href="#i-upload"/></svg>导入音频</button>
+      <input type="file" accept="audio/*,.mp3,.flac,.m4a,.aac,.wav,.ogg,.opus,.aif,.aiff,.webm" id="file" multiple hidden>
+      <span class="divider"></span>
+      <button class="icon" id="tune" aria-label="画面设置" title="画面设置" aria-expanded="false" aria-controls="settings"><svg><use href="#i-tune"/></svg></button>
+      <button class="icon" id="fullscreen" aria-label="进入全屏" title="进入全屏"><svg><use href="#i-full"/></svg></button>
+    </div>
+    <section class="panel settings" id="settings" aria-label="画面设置" hidden>
+      <div class="panel-title"><b>画面设置</b><button class="icon" data-close aria-label="关闭画面设置"><svg><use href="#i-close"/></svg></button></div>
+      <div class="choices" role="group" aria-label="星云配色">
+        <button data-palette="0" aria-pressed="true"><i></i>日冕</button>
+        <button data-palette="1" aria-pressed="false"><i></i>冰潮</button>
+        <button data-palette="2" aria-pressed="false"><i></i>绛紫</button>
+      </div>
+      <div class="setting"><label for="response">音乐响应</label><input id="response" min="0" max="180" type="range" value="100"><output for="response">100%</output></div>
+      <div class="setting"><label for="rotation">自转速度</label><input id="rotation" min="0" max="200" type="range" value="100"><output for="rotation">100%</output></div>
+      <div class="bottom-setting"><span>拖动旋转 · 滚轮缩放</span><button id="reset"><svg><use href="#i-reset"/></svg>重置视角</button></div>
+    </section>
+  </header>
+  <section class="deck chrome" aria-label="音频播放器">
+    <div class="timeline">
+      <time id="elapsed">0:00</time>
+      <div class="scrub"><canvas id="waveform" aria-hidden="true"></canvas><input id="seek" type="range" min="0" max="1000" value="0" step="any" aria-label="播放进度"></div>
+      <time id="duration">1:03</time>
+    </div>
+    <div class="controls">
+      <div class="song">
+        <div class="cover" aria-hidden="true"><canvas id="album" width="164" height="164"></canvas></div>
+        <div class="metadata"><button id="track-menu" aria-expanded="false" aria-controls="playlist" title="选择音轨"><span id="track-title">Tidal Drift</span><svg><use href="#i-down"/></svg></button>
+          <div class="details"><canvas id="scope" aria-hidden="true"></canvas><span id="track-source">潮汐漫游 · 内置音轨</span></div>
+        </div>
+      </div>
+      <div class="transport">
+        <button id="previous" class="icon" aria-label="上一首" title="上一首"><svg><use href="#i-prev"/></svg></button>
+        <button id="play" class="play" aria-label="播放" title="播放（空格）"><svg><use href="#i-play"/></svg></button>
+        <button id="next" class="icon" aria-label="下一首" title="下一首"><svg><use href="#i-next"/></svg></button>
+      </div>
+      <div class="sound">
+        <button id="mute" class="icon" aria-label="静音" title="静音"><svg><use href="#i-vol"/></svg></button>
+        <input id="volume" type="range" min="0" max="100" value="72" aria-label="音量">
+        <span class="divider"></span>
+        <button class="icon" id="queue" aria-label="播放列表" title="播放列表" aria-controls="playlist" aria-expanded="false"><svg><use href="#i-queue"/></svg></button>
+      </div>
+    </div>
+    <section class="panel playlist" id="playlist" aria-label="播放列表" hidden>
+      <div class="panel-title"><b>播放列表</b><button class="icon" data-close aria-label="关闭播放列表"><svg><use href="#i-close"/></svg></button></div>
+      <div id="tracks"></div>
+    </section>
+  </section>
+  <div id="notice" role="alert" hidden></div>
+  <span class="sr" id="status" role="status">待播放</span>
+</div>
+<audio id="audio" preload="metadata"></audio>
+<script id="songs" type="application/json">/*SONGS*/</script>
+<script id="star-populations">
+/*particles*/
+</script>
+<script id="spectral-dynamics">
+/*dynamics*/
+</script>
+<script id="renderers">
+/*renderer*/
+</script>
+<script id="scene-controller">
+/*camera*/
+</script>
+<script id="music-player">
+/*player*/
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "infinity-spectrum",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build --mode beam && vite build --mode aura",
+    "beam": "vite build --mode beam",
+    "aura": "vite build --mode aura"
+  },
+  "devDependencies": {
+    "vite": "^6.4.1",
+    "vite-plugin-singlefile": "^2.3.0"
+  }
+}

@@ -1,0 +1,41 @@
+uniform sampler2D scene,light1,light2,light3,light4,sky,sea;
+uniform float ratio;
+in vec2 uv;
+out vec4 rgba;
+void main(){
+  vec2 v=uv-.5;
+  float aspect=screen.x/screen.y;
+  vec2 q=v*vec2(min(1.,.73+.27*aspect/ratio),min(1.,ratio/aspect));
+  if(ratio<1.)q.y=mix(v.y,q.y,.228);
+  q*=.971-.065*surge-.015*drop-morph*(.089+.054*cos(.91*passage));
+  q+=shift;
+  float w=mist(vec2(9.*v.x+flow,2.5*v.y+flow));
+  float splash=mist(vec2(56.*v.x-flow,35.*v.y+flow));
+  float ripple=.147*(w-.5)+.024*sin(37.*v.x-4.*flow)+.035*(splash-.5);
+  float surface=uv.y+1.27*skyline-1.137+ripple;
+  float altitude=smoothstep(-.066,.08,surface);
+  float crest=hill(surface,.088)*smoothstep(.005,.09,min(skyline,1.-skyline));
+  vec2 refraction=vec2(.038,.069)*(w-.5)*crest;
+  vec3 deep=texture(sea,clamp(q+.5+refraction,.001,.999)).rgb;
+  vec3 high=texture(sky,clamp(q+.5-refraction,.001,.999)).rgb;
+  vec3 base=mix(deep*.92,high*(.75-.28*launch),altitude);
+  float shaft=mist(vec2(q.x*12.+q.y*6.+.31*flow,5.));
+  base+=cyan*.083*sq(shaft)*(1.-altitude)*uv.y;
+  base*=1.-.39*smoothstep(.29,.74,length(v));
+  base*=.59+.41*smoothstep(.0,.22,uv.y);
+  base*=.98+.14*charge-.46*surge+.27*light;
+  vec4 form=texture(scene,uv);
+  vec3 glow=.114*texture(light1,uv).rgb+.132*texture(light2,uv).rgb
+      +.191*texture(light3,uv).rgb+.334*texture(light4,uv).rgb;
+  vec3 g=form.rgb+glow*(1.+.35*light+.24*morph);
+  g*=mix(vec3(1.),vec3(1.11,.893,.861),morph);
+  base*=1.-.985*form.a;
+  float foam=mist(vec2(154.*v.x+flow,137.*surface+flow*2.));
+  float spume=pow(sat(.84*splash+.72*foam-.041),3.);
+  g+=mix(skyBlue,moon,skyline)*(.79*crest+.81*hill(surface,.021))*spume*(1.-form.a*.87);
+  g+=.072*mix(cyan,sun,skyline)*spray;
+  vec3 color=1.-(1.-base)*exp(-max(vec3(0.),g));
+  color+=.034*smoothstep(vec3(.96),vec3(2.6),g);
+  color+=(hash(gl_FragCoord.xy)-.5)/255.;
+  rgba=vec4(color,1.);
+}

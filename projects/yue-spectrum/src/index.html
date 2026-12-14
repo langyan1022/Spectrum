@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#040d14">
+  <title>月下霓裳 · 镜湖</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <canvas id="realm" tabindex="0" aria-label="月下霓裳。轻触画面或按回车召来双姝共舞，拖动旋转，滚轮缩放，双击复位。"></canvas>
+  <div class="intro" role="status"><span>月下霓裳</span><i></i></div>
+  <div class="interface">
+    <header>
+      <h1>月下霓裳<span aria-hidden="true">镜湖</span></h1>
+      <div class="tools">
+        <button id="import" title="导入本地音乐，也可以拖入文件" aria-label="导入音乐"><svg viewBox="0 0 24 24"><path d="M4 12V7q0-2 2-2h4l3 3h6q2 0 2 2v1M3 12h18l-2 7H5z"/></svg><span>导入音乐</span></button>
+        <button id="hide" title="隐藏控件 · H" aria-label="隐藏控件"><svg viewBox="0 0 24 24"><path d="M2 12Q12-2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
+        <button id="full" title="全屏 · F" aria-label="全屏"><svg viewBox="0 0 24 24"><path class="enter" d="M4 10V4H10M14 4H20V10M20 14V20H14M10 20H4V14"/><path class="exit" d="M10 4V10H4M20 10H14V4M14 20V14H20M4 14H10V20"/></svg></button>
+      </div>
+    </header>
+    <footer>
+      <div class="row">
+        <button class="track" aria-label="查看曲目" aria-controls="playlist">
+          <span class="artwork"></span>
+          <span class="info"><strong id="title"></strong><span id="credit"></span></span>
+        </button>
+        <div class="transport">
+          <button id="prev" aria-label="上一曲" title="上一曲"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 8 12l11 7z"/></svg></button>
+          <button id="play" aria-label="播放" title="播放 · 空格"><svg viewBox="0 0 24 24"><path class="start" d="M7 4.6Q7 3 8.5 4L21 11.5Q21.8 12 21 12.5L8.5 20Q7 21 7 19Z"/><path class="pause" d="M5 5h5v14H5zM14 5h5v14h-5z"/></svg></button>
+          <button id="next" aria-label="下一曲" title="下一曲"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7-11 7z"/></svg></button>
+        </div>
+        <div class="mix">
+          <button id="loop" title="列表循环" aria-label="列表循环"><svg viewBox="0 0 24 24"><path d="M17 3l3 3-3 3M20 6H7q-4 0-4 4v3m4 8-3-3 3-3m-3 3h13q4 0 4-4v-3"/><path class="one" d="M11 11l1.5-1v4"/></svg></button>
+          <button id="mute" title="静音 · M" aria-label="静音"><svg viewBox="0 0 24 24"><path d="M11 4 6 9H3v6h3l5 5z"/><path class="sound" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="silent" d="m16 10 5 5m-5 0 5-5"/></svg></button>
+          <input id="volume" type="range" min="0" max="1" step="0.01" value="0.68" aria-label="音量">
+          <button id="list" title="播放列表" aria-label="播放列表" aria-controls="playlist"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h11M3 18h8m9-8v7"/><ellipse cx="17.5" cy="17.5" rx="2.5" ry="2"/></svg></button>
+        </div>
+      </div>
+      <div class="timeline">
+        <time id="now">00:00</time>
+        <div class="seek"><canvas id="spectrum" aria-hidden="true"></canvas><input type="range" min="0" max="1000" step="1" value="0" id="seek" aria-label="播放进度"></div>
+        <time id="end">00:00</time>
+      </div>
+    </footer>
+    <section id="playlist" aria-label="播放列表" hidden>
+      <div class="head">播放列表<button id="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></svg></button></div>
+      <div id="songs"></div>
+    </section>
+  </div>
+  <button id="show" aria-label="显示控件" title="显示控件 · H"><svg viewBox="0 0 24 24"><path d="M2 12Q12-2 22 12Q12 26 2 12ZM4 3l16 18"/></svg></button>
+  <aside id="message" role="status" hidden></aside>
+  <input hidden id="files" type="file" accept="audio/*,.flac,.wav,.aac,.m4a,.mp3,.ogg" multiple>
+  <audio preload="metadata"></audio>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

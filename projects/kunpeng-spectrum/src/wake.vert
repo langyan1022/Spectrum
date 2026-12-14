@@ -1,0 +1,41 @@
+in vec4 aSeed;
+out vec3 power;
+out float star;
+void main(){
+  vec4 s=aSeed;
+  int band=gl_VertexID%64;
+  float side=band%2==0?1.:-1.;
+  float lane=float(band/2)/31.;
+  float intensity=levels[band];
+  float t=fract(s.x+flow*(.343+.156*s.z));
+  float delay=t*(1.01+.58*s.y);
+  vec4 key=vec4(3.,side,float(band/2),float(band));
+  vec3 feather=plume(vec2(.978+.022*s.y,s.z),key,intensity);
+  float curl=sin(stroke-2.13*delay-.84)-sin(stroke-.84);
+  feather.y+=curl*(.2+.41*lane);
+  feather.x+=side*(.24*delay+.153*sin(4.*delay-lane*3.)*t);
+  vec3 tail=fluke(vec2(.12+.876*lane,.5),side);
+  tail.y+=.24*t*(sin(swim-3.1*delay)-sin(swim));
+  vec3 p=mix(tail,feather,morph);
+  p.z-=delay*(1.51+lane);
+  p.y+=.083*t*sin(t*10.+lane*6.-flow);
+  p+=(s.wyz-.5)*(.038+.37*delay*sq(s.z));
+  // 破海时沿主翎向外涌出的星尘，继而随上升气流卷回翼后。
+  float burst=launch*smoothstep(.36,.94,s.z);
+  float arc=sin(3.141593*t);
+  p.x+=side*burst*(.78+lane)*arc;
+  p.y+=burst*(.41*arc+.49*t*sin(7.*lane+4.*delay+flow));
+  p.z+=.86*burst*arc;
+  p=bend(p);
+  vec4 v=modelViewMatrix*vec4(p,1.);
+  float g=pow(s.w,6.);
+  float level=(.034+.87*g)*(.48+.48*intensity+.27*air+.41*spray);
+  level*=sq(1.-t)*(.45+.55*lane)*(.68+1.36*morph);
+  vec3 color=mix(mix(cyan,skyBlue,s.w),mix(ember,gold,s.y),morph);
+  level*=1.+burst*(1.9+1.57*arc);
+  star=step(.9986,s.w);
+  float size=(.95+1.19*s.y+star*21.)*clamp(radius/287.,.45,1.82);
+  gl_PointSize=max(size,1.);
+  power=color*level*sq(size/gl_PointSize);
+  gl_Position=projectionMatrix*v;
+}

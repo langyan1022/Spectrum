@@ -1,0 +1,14 @@
+* text=auto
+*.bin binary
+*.gz binary
+*.npz binary
+*.glb binary
+*.mp3 binary
+*.webm binary
+*.png binary
+*.jpg binary
+*.webp binary
+assets/*.js -text -diff linguist-generated
+projects/*/web/*.html -text -diff linguist-generated
+projects/galaxy-spectrum/index.html -text -diff linguist-generated
+projects/galaxy-spectrum/.review/refactor/original.html -text -diff linguist-generated

@@ -1,0 +1,97 @@
+in vec4 line;
+out float mass;
+out float detail;
+void main(){
+  float kind=line.x,s=line.y,id=line.z,u=line.w;
+  float seed=hash(vec2(23.*s+id,31.+kind));
+  float bead=hash(vec2(851.*u,id*17.+s));
+  float t=flow;
+  float a=TAU*seed;
+  int j=s<0.?4:8;
+  vec3 p;
+  float size=.017;
+  float wave=sin(t*2.3-9.*u+a);
+  float flick=.24+.76*sq(cos(11.*u-1.91*t+id*.68));
+  float band=bandAt((id+s*.27+1.)/10.);
+  float fast=smoothstep(.54,.99,groove);
+  float strength=.032;
+  if(kind==0.){
+    float angle=(id/6.+(s<0.?.0:.5))*TAU+u*2.27+.56*sin(t*1.04+u*4.3)+trail;
+    float h=.11+.074*hill(u-.25,.34);
+    float width=.09+.048*hill(u-.016,.191)+.068*hill(u-.727,.203);
+    float neck=smoothstep(.774,.96,u);
+    vec3 q=vec3(sin(angle)*mix(width,.043,neck),u*.604-.026,cos(angle)*mix(h*.498,.039,neck));
+    p=mix((hip*vec4(q,1.)).xyz,(chest*vec4(q,1.)).xyz,smoothstep(.0,.47,u));
+    strength=.048*flick;
+    size=.012+.009*seed;
+  }else if(kind==1.){
+    vec3 A=at(j,0.),B=at(j+1,0.),C=at(j+2,0.),D=at(j+3,0.);
+    float arm=min(1.,u*1.226);
+    p=bend(A,B,C,arm)+smoothstep(.815,.994,u)*(D-C);
+    vec3 tangent=mix(mix(B-A,C-B,smoothstep(.41,.58,arm)),D-C,smoothstep(.79,.89,u));
+    float r=.02+.015*(1.-arm)+.012*hill(arm-.26,.24);
+    p+=r*crossSection(tangent,id*.922-1.36*t+u*3.84)*(1.-smoothstep(.88,1.,u));
+    strength=.051*flick;
+    size=.013+.008*seed;
+  }else if(kind==2.){
+    float f=1.35*t-3.67*u+.16*id;
+    float length=.68+seed*.37;
+    vec3 source=(head*vec4(s*(.035+.061*seed),.213+.03*sin(a*.5),-.04-.027*seed,1.)).xyz;
+    vec3 wind=at(3,u*.722)-at(3,0.);
+    p=source+wind*(.29+.52*u);
+    float bend=s*sin(3.*u+.19*id);
+    p+=vec3(.112*bend+.316*sin(f)+trail*.59,-length*(.67+.118*sin(f)-.29*speed),-.36+.124*cos(f))*u;
+    p.y+=.049*sin(PI*1.93*u);
+    strength=.028*(1.-smoothstep(.04,.81,u));
+    size=.014+.012*flick;
+  }else if(kind==3.){
+    float lane=id/9.;
+    float phi=lane*PI+(s<0.?PI:.0)+.81*u-.59*t+1.51*trail*u+.127*sin(6.*u+2.*lane+t);
+    float billow=.5+.5*sin(2.*phi+t-1.1*u);
+    vec3 source=at(0,sq(u)*.426);
+    float open=1.-smoothstep(.06,.83,.5-.5*cos(phi));
+    float spread=.113+.132*u+sq(u)*(.264+.316*billow+.213*speed+.09*band);
+    p=source+vec3(sin(phi)*spread,0.,cos(phi)*spread*.813);
+    p.x+=u*u*(.38*sway-.62*trail);
+    p.y=mix(source.y+.157,.021,u)+u*u*(.151*billow+.146*speed+.063*wave+.53*fast*open+.75*leap);
+    p.z-=.16*u*u;
+    strength=.057*(.21+.75*flick)*(.76+.45*billow)*(1.-.69*fast);
+    size=.014+.017*seed+.019*u*u*billow;
+  }else{
+    float lag=u*.79;
+    vec3 origin=at(j+3,lag);
+    float angle=flow*1.32-3.81*u+1.37*s;
+    float current=.107*id-.35;
+    float reach=(1.43+.26*sin(t*1.32+s))*(1.-.303*trio-.25*fast);
+    float dir=s*(.84+.16*cos(t));
+    float arc=.096+.32*cos(angle+.184*id)+.08*band;
+    vec3 base=at(0,lag);
+    vec3 target=base+vec3(dir*(.49+reach),-base.y+.057,-.299);
+    vec3 b=mix(origin,target,u);
+    b.x+=s*(reach*.124+.185*sin(4.1*u+flow+s))*sin(PI*u);
+    b.y+=sin(u*PI)*(.23+arc+.19*handSpeed)+.087*current*sin(PI*u);
+    b.z+=sin(u*PI)*(.44*sin(angle)+current);
+    p=b;
+    strength=(.044+.032*seed)*(.29+.79*flick)*(1.-.538*fast)*(1.-smoothstep(.62,1.,u));
+    size=.018+.016*seed+.006*wave;
+  }
+  float rise=smoothstep(.02,.98,1.09*confluence-.066*p.y+.046);
+  vec3 origin=hip[3].xyz;
+  float flutter=mist(vec2(21.*u-4.*t,id*7.+s));
+  vec3 scatter=vec3(bead,hash(vec2(u*277.+s,id)),hash(vec2(728.*u,id+2.)))-.5;
+  float width=kind<2.?.014:kind==2.?.025:kind==3.?.024+.074*u:.024+.112*u;
+  p+=scatter*width*(.58+2.15*pow(flutter,3.)+.25*force);
+  p+=courant(p,t)*(.005+.0026*force);
+  if(kind>=2.)p+=.008*sin(69.*p.yzx+flow*5.+seed);
+  float dash=smoothstep(.18,.67,flutter);
+  strength*=kind<2.?.48:.25+.83*dash;
+  size*=.79+.29*dash;
+  p.xz=origin.xz+rot((1.-rise)*2.8)*(p.xz-origin.xz)*(.6+.4*rise);
+  p.y*=rise;
+  vec4 view=modelViewMatrix*vec4(p,1.);
+  gl_Position=projectionMatrix*view;
+  gl_PointSize=clamp(size*(.39+.967*bead)*radius*5.3/max(.4,-view.z)*(1.-.492*reflection)/sqrt(budget),1.,46.);
+  mass=strength*visible*(.49+.51*rise)*(.64+.62*band+.24*force);
+  detail=.42+.72*seed+.41*bead;
+  if(p.y<0.)gl_Position=vec4(2.,2.,2.,1.);
+}

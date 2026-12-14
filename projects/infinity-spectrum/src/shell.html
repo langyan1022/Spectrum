@@ -1,0 +1,105 @@
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3m-4.5 4.5L12 3l4.5 4.5M4 14v4.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V14"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5M9 20v-5H4m16 0h-5v5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4.7c0-1.1 1.2-1.7 2.1-1.2L21 11c.9.5.9 1.6 0 2.1l-12.9 7.4c-.9.5-2.1-.1-2.1-1.2Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 5h2.7v14H5zm14 0v14L8.6 12z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M16.3 5H19v14h-2.7zM5 5l10.4 7L5 19z"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="m11 5-5 4H3v6h3l5 4zM15 8c2.6 2 2.6 6 0 8m3-11c4.7 3.7 4.7 10.3 0 14"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="m11 5-5 4H3v6h3l5 4zm5 4 5 6m0-6-5 6"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M5 10a7.4 7.4 0 1 1 .7 6M5 5v5h5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6.5 10 5.5 5.5 5.5-5.5"/></symbol>
+  <symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.8"/><path d="M5.9 10Q.6 14.7 2 16.6c1.6 2.7 23.3-5 20-9.2-.6-.9-2.6-.9-4.6-.55"/></symbol>
+  <symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 7h11m4 0h3M3 17h4m4 0h10"/><circle cx="16" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/></symbol>
+  <symbol id="i-queue" viewBox="0 0 24 24"><path d="M3 5h18M3 11h10M3 17h7m6-3 5 3-5 3Z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+</svg>
+<div class="shell">
+  <main class="stage" id="stage" aria-label="正无穷三维粒子频谱">
+    <canvas id="infinity" tabindex="0" aria-label="拖动旋转，滚轮或双指缩放，双击还原。方向键旋转，Home 键还原。轻点星核、太极鱼眼或太极两侧的光流，或按 Enter 触发联动。"></canvas>
+  </main>
+  <header class="chrome">
+    <div class="brand" aria-label="Infinity 正无穷">
+      <svg class="mark" viewBox="0 0 52 30" aria-hidden="true">
+        <defs><linearGradient id="spectrum"><stop stop-color="var(--warm)"/><stop offset=".5" stop-color="#f6f6ff"/><stop offset="1" stop-color="var(--cool)"/></linearGradient></defs>
+        <path d="M26 15 C19 5 15 4 12 4 C-1 4 -1 26 12 26 C22 26 30 4 40 4 C53 4 53 26 40 26 C36 26 32 24 26 15Z" stroke="url(#spectrum)" stroke-width="4.4"/>
+        <path d="M17 25Q22 22 28 13T38 4" stroke="#080b10" stroke-width="1.15" transform="translate(1.8 1.25)"/>
+      </svg>
+      <strong>Infinity</strong>
+      <span class="divider"></span>
+      <button id="center" title="切换中心造型（C）" aria-label="切换中心造型">
+        <svg viewBox="0 0 24 24"><path d="M3 7h3q3 0 6 5t6 5h3m-3-3 3 3-3 3M3 17h3q2 0 4-2.5M14 9.5Q16 7 18 7h3m-3-3 3 3-3 3"/></svg>
+        <span>交织</span>
+      </button>
+    </div>
+    <div class="modes" role="group" aria-label="正无穷粒子风格">
+      <button data-mode="beam" aria-label="光束 BEAM" title="光束（1）">
+        <svg viewBox="0 0 26 22"><path d="m3 12 8-8m-7 14L19 3M12 18l10-10"/></svg>光束 <small>BEAM</small>
+      </button>
+      <button data-mode="aura" aria-label="灵气 AURA" title="灵气（2）">
+        <svg viewBox="0 0 26 22"><path d="M12 2q1.4 8 9 9-7.5 1.4-9 9-1.5-7.6-9-9 7.6-1 9-9Z"/><path d="M21 1v5m-2.5-2.5h5"/></svg>灵气 <small>AURA</small>
+      </button>
+    </div>
+    <div class="tools">
+      <button class="icon" id="orbit" aria-pressed="false" aria-label="自动环绕" title="自动环绕（O）"><svg><use href="#i-orbit"/></svg></button>
+      <button class="import" id="import"><svg><use href="#i-upload"/></svg>导入音频</button>
+      <input type="file" accept="audio/*,.mp3,.flac,.m4a,.aac,.wav,.ogg,.opus,.aif,.aiff,.webm" id="file" multiple hidden>
+      <span class="divider"></span>
+      <button class="icon" id="tune" aria-label="画面设置" title="画面设置" aria-expanded="false" aria-controls="settings"><svg><use href="#i-tune"/></svg></button>
+      <button class="icon" id="fullscreen" aria-label="进入全屏" title="进入全屏"><svg><use href="#i-full"/></svg></button>
+    </div>
+    <section class="panel settings" id="settings" aria-label="画面设置" hidden>
+      <div class="panel-title"><b>画面设置</b><button class="icon" data-close aria-label="关闭画面设置"><svg><use href="#i-close"/></svg></button></div>
+      <div class="choices" role="group" aria-label="渲染版本">
+        <button data-render="live" aria-pressed="true">音乐增强版</button>
+        <button data-render="classic" aria-pressed="false" title="显示原版粒子大脑">MOSS 原版 · 大脑</button>
+      </div>
+      <div class="center-group">
+        <div class="center-title">中心造型</div>
+        <div class="choices" role="group" aria-label="中心造型">
+          <button data-center="flow" aria-pressed="true">交织</button>
+          <button data-center="binary" aria-pressed="false">双星</button>
+          <button data-center="prism" aria-pressed="false">棱晶</button>
+          <button data-center="taiji" aria-pressed="false">太极</button>
+        </div>
+      </div>
+      <div class="setting"><label for="response">音乐响应</label><input id="response" min="0" max="180" type="range" value="100"><output for="response">100%</output></div>
+      <div class="setting"><label for="rotation">粒子流速</label><input id="rotation" min="0" max="220" type="range" value="100"><output for="rotation">100%</output></div>
+      <div class="bottom-setting"><span>拖动旋转 · 滚轮缩放</span><button id="reset"><svg><use href="#i-reset"/></svg>重置视角</button></div>
+    </section>
+  </header>
+  <section class="deck chrome" aria-label="音频播放器">
+    <div class="timeline">
+      <time id="elapsed">0:00</time>
+      <div class="scrub"><canvas id="waveform" aria-hidden="true"></canvas><input id="seek" type="range" min="0" max="1000" value="0" step="any" aria-label="播放进度"></div>
+      <time id="duration">0:00</time>
+    </div>
+    <div class="controls">
+      <div class="song">
+        <div class="cover" aria-hidden="true"><canvas id="album" width="164" height="164"></canvas></div>
+        <div class="metadata"><button id="track-menu" aria-expanded="false" aria-controls="playlist" title="选择音轨"><span id="track-title"></span><svg><use href="#i-down"/></svg></button>
+          <div class="details"><canvas id="scope" aria-hidden="true"></canvas><span id="track-source"></span></div>
+        </div>
+      </div>
+      <div class="transport">
+        <button id="previous" class="icon" aria-label="上一首" title="上一首"><svg><use href="#i-prev"/></svg></button>
+        <button id="play" class="play" aria-label="播放" title="播放（空格）"><svg><use href="#i-play"/></svg></button>
+        <button id="next" class="icon" aria-label="下一首" title="下一首"><svg><use href="#i-next"/></svg></button>
+      </div>
+      <div class="sound">
+        <button id="mute" class="icon" aria-label="静音" title="静音"><svg><use href="#i-vol"/></svg></button>
+        <input id="volume" type="range" min="0" max="100" value="72" aria-label="音量">
+        <span class="divider"></span>
+        <button class="icon" id="queue" aria-label="播放列表" title="播放列表" aria-controls="playlist" aria-expanded="false"><svg><use href="#i-queue"/></svg></button>
+      </div>
+    </div>
+    <section class="panel playlist" id="playlist" aria-label="播放列表" hidden>
+      <div class="panel-title"><b>播放列表</b><button class="icon" data-close aria-label="关闭播放列表"><svg><use href="#i-close"/></svg></button></div>
+      <div id="tracks"></div>
+    </section>
+  </section>
+  <div id="notice" role="alert" hidden></div>
+  <span class="sr" id="status" role="status">待播放</span>
+</div>
+<audio id="audio" preload="metadata"></audio>

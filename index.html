@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>万象声境 · 音乐频谱</title>
+  <link rel="icon" href="assets/orbit.svg">
+  <link rel="stylesheet" href="assets/studio.css">
+  <script defer src="assets/player.js"></script>
+</head>
+<body>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.7"/><rect x="14" y="3" width="7" height="7" rx="1.7"/><rect x="14" y="14" width="7" height="7" rx="1.7"/><rect x="3" y="14" width="7" height="7" rx="1.7"/></symbol>
+    <symbol id="i-effect" viewBox="0 0 24 24"><path d="M10 3Q9 12 2 13q7 1 8 9 1-8 8-9-7-1-8-10Z"/><path d="M19 2v6m-3-3h6"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.3"/><circle cx="15" cy="17" r="2.3"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></symbol>
+    <symbol id="i-exit" viewBox="0 0 24 24"><path d="M3 9h5V4m8 0v5h5m0 6h-5v5M8 20v-5H3"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h2v16H5zM19 5q0-1-1-.5L8 11q-1 1 0 2l10 6.5q1 .5 1-.5Z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6.5 4.7q0-2.1 1.9-1.2L21 11q1 .95 0 2L8.4 20.5q-1.9.9-1.9-1.2Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4" d="M7.5 5v14m9-14v14"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m15 2 3 3-3 3M3 13v-3a5 5 0 0 1 5-5h10M9 22l-3-3 3-3m12-5v3a5 5 0 0 1-5 5H6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M3 19V6q0-2 2-2h5l2 3h7q2 0 2 2v10H3Z"/><path d="M9 13h6m-3-3v6"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h18M3 12h10M3 18h8"/><path fill="currentColor" stroke="none" d="m16 11 6 4.5-6 4.5Z"/></symbol>
+    <symbol id="i-vol" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  </svg>
+  <main id="stage" aria-label="音乐频谱"></main>
+  <div id="loading" role="status">正在展开银河</div>
+  <audio preload="metadata"></audio>
+  <header class="hud">
+    <div class="brand"><img src="assets/orbit.svg" alt=""><span>万象声境</span></div>
+    <nav aria-label="频谱主题">
+      <button id="earlier" aria-label="上一个主题" title="上一个主题 · ["><svg><use href="#i-back"/></svg></button>
+      <button id="themes" title="选择主题 · T" aria-label="选择主题" aria-controls="gallery" aria-expanded="false"><svg><use href="#i-grid"/></svg><span id="themeName">银河 · 星系漩涡</span></button>
+      <button id="later" aria-label="下一个主题" title="下一个主题 · ]"><svg class="reverse"><use href="#i-back"/></svg></button>
+    </nav>
+    <div class="tools">
+      <button id="perform" title="触发特效 · 回车"><svg><use href="#i-effect"/></svg><span>穿行</span></button>
+      <button id="tune" aria-label="主题设置" title="主题设置" aria-controls="settings" aria-expanded="false"><svg><use href="#i-sliders"/></svg></button>
+      <button id="hide" aria-label="隐藏控件" title="隐藏控件 · H"><svg><use href="#i-eye"/></svg></button>
+      <button id="full" aria-label="全屏" title="全屏 · F"><svg><use href="#i-full"/></svg></button>
+    </div>
+  </header>
+  <footer class="hud">
+    <div class="time"><time id="now">0:00</time><div class="timeline">
+      <canvas id="peaks"></canvas><span id="locator"></span>
+      <input type="range" id="seek" min="0" max="10000" value="0" aria-label="播放进度">
+    </div><time id="total">0:00</time></div>
+    <div class="desk">
+      <button id="track" aria-controls="queue" aria-expanded="false" title="播放列表">
+        <img id="cover" alt=""><span class="info"><strong id="song"></strong><small id="detail"></small></span>
+        <canvas id="equalizer" width="56" height="36"></canvas>
+      </button>
+      <div class="playback">
+        <button id="prev" aria-label="上一首" title="上一首 · ←"><svg><use href="#i-prev"/></svg></button>
+        <button id="play" aria-label="播放" title="播放 · 空格"><svg><use href="#i-play"/></svg></button>
+        <button id="next" aria-label="下一首" title="下一首 · →"><svg class="reverse"><use href="#i-prev"/></svg></button>
+      </div>
+      <div class="tools sources">
+        <button id="add" aria-label="导入本地音乐" title="导入本地音乐"><svg><use href="#i-plus"/></svg></button>
+        <button id="list" aria-controls="queue" aria-expanded="false" aria-label="播放列表" title="播放列表 · L"><svg><use href="#i-list"/></svg></button>
+        <button id="repeat" aria-pressed="false" aria-label="单曲循环" title="单曲循环"><svg><use href="#i-repeat"/></svg></button>
+        <button id="mute" aria-label="静音" title="静音 · M"><svg><use href="#i-vol"/></svg></button>
+        <input id="volume" aria-label="音量" type="range" min="0" max="1" step=".01" value=".64">
+      </div>
+    </div>
+  </footer>
+  <button id="show" hidden aria-label="显示控件" title="显示控件 · H"><svg><use href="#i-eye"/></svg></button>
+  <dialog id="gallery" aria-labelledby="galleryTitle">
+    <div class="heading">
+      <h2 id="galleryTitle">选择主题</h2>
+      <div id="filters" role="group" aria-label="主题范围">
+        <button data-group="all" aria-pressed="true" aria-controls="cards">全部 <small></small></button>
+        <button data-group="spirits" aria-pressed="false" aria-controls="cards">新作 <small></small></button>
+        <button data-group="wonders" aria-pressed="false" aria-controls="cards">奇观 <small></small></button>
+      </div>
+      <button data-close aria-label="关闭选景"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div id="cards"></div>
+  </dialog>
+  <section id="settings" class="menu" hidden>
+    <div class="heading"><h2 id="optionTitle">主题设置</h2><button data-close aria-label="关闭设置"><svg><use href="#i-x"/></svg></button></div>
+    <div id="modes"></div>
+    <label id="voiceLine">龙吟凤鸣<input type="range" id="voice" min="0" max="1" step=".01" value=".48"></label>
+    <label id="sensitivity">频谱响应<input type="range" id="response" min=".2" max="2" step=".01" value="1"></label>
+    <label id="motionLine">旋转速度<input type="range" id="rotation" min="0" max="2" step=".01" value="1"></label>
+    <button id="circle">自动环绕</button>
+    <button id="matching">播放主题配乐</button>
+    <button id="reset">恢复视角 <kbd>R</kbd></button>
+  </section>
+  <section id="queue" class="menu" hidden>
+    <div class="heading"><h2>播放列表</h2><button id="import">导入音乐</button><button data-close aria-label="关闭播放列表"><svg><use href="#i-x"/></svg></button></div>
+    <div id="songs"></div>
+  </section>
+  <input hidden type="file" id="files" multiple accept="audio/*,.flac,.mp3,.wav,.aac,.m4a,.ogg,.opus">
+  <div id="message" role="status" hidden></div>
+</body>
+</html>

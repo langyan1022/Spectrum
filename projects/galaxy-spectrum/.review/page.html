@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Orbitone · 星系频谱</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3m-4.5 4.5L12 3l4.5 4.5M4 14v4.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V14"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5M9 20v-5H4m16 0h-5v5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4.7c0-1.1 1.2-1.7 2.1-1.2L21 11c.9.5.9 1.6 0 2.1l-12.9 7.4c-.9.5-2.1-.1-2.1-1.2Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 5h2.7v14H5zm14 0v14L8.6 12z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M16.3 5H19v14h-2.7zM5 5l10.4 7L5 19z"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="m11 5-5 4H3v6h3l5 4zM15 8c2.6 2 2.6 6 0 8m3-11c4.7 3.7 4.7 10.3 0 14"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="m11 5-5 4H3v6h3l5 4zm5 4 5 6m0-6-5 6"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M5 10a7.4 7.4 0 1 1 .7 6M5 5v5h5"/></symbol>
+  <symbol id="i-drag" viewBox="0 0 24 24"><path d="M3 12h18m-4-4 4 4-4 4M7 8l-4 4 4 4"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h3l2-7 3 14 3-12 2 5h5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6.5 10 5.5 5.5 5.5-5.5"/></symbol>
+</svg>
+<div class="shell">
+  <header>
+    <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><b>Orbitone</b><span class="brand-sep"></span><span class="brand-sub">声音观测站</span></div>
+    <div class="header-actions">
+      <button class="import" id="import"><svg><use href="#i-upload"/></svg>导入音频</button>
+      <input type="file" accept="audio/*,.mp3,.flac,.m4a,.aac,.wav,.ogg,.opus,.aif,.aiff,.webm" id="file" multiple hidden>
+      <button class="icon-button frame" id="fullscreen" aria-label="进入全屏" title="进入全屏"><svg><use href="#i-full"/></svg></button>
+    </div>
+  </header>
+  <main class="stage" id="stage" aria-label="可互动的星系频谱">
+    <canvas class="sky" id="sky" aria-hidden="true"></canvas>
+    <canvas class="universe" id="galaxy" tabindex="0" aria-label="星系视角，可拖动或用方向键旋转，按 Home 复位"></canvas>
+    <div class="scene-title">
+      <span class="scene-type"><span class="asterism" aria-hidden="true">✧</span> 频谱可视化</span>
+      <h1>星团潮汐</h1>
+      <div class="english-name" lang="en">Galactic Tides</div>
+    </div>
+    <div class="view-tools"><span class="drag-hint"><svg><use href="#i-drag"/></svg>拖动旋转</span><button class="icon-button reset" id="reset" aria-label="重置视角" title="重置视角"><svg><use href="#i-reset"/></svg></button></div>
+    <div class="palette" role="group" aria-label="星云配色">
+      <span class="section-label">星云配色</span>
+      <div class="swatches">
+        <button data-palette="0" class="swatch dusk" aria-label="暮光配色" title="暮光" aria-pressed="true"></button>
+        <button data-palette="1" class="swatch tide" aria-label="冰潮配色" title="冰潮" aria-pressed="false"></button>
+        <button data-palette="2" class="swatch ember" aria-label="余烬配色" title="余烬" aria-pressed="false"></button>
+      </div>
+    </div>
+    <div class="readout" aria-label="频谱范围，低频星核、中频旋臂、高频星尘">
+      <div class="scope-heading"><span class="section-label"><svg><use href="#i-wave"/></svg>实时频谱</span><span class="status" id="status" role="status"><i></i><span>待播放</span></span></div>
+      <canvas id="scope" aria-hidden="true"></canvas>
+      <div class="axis"><span>低频 · 星核</span><span>中频 · 旋臂</span><span>高频 · 星尘</span></div>
+    </div>
+  </main>
+  <section class="deck" aria-label="音频播放器">
+    <div class="deck-top">
+      <div class="track-block">
+        <div class="cover" aria-hidden="true"><div class="planet"></div></div>
+        <div class="track-copy">
+          <button id="track-menu" class="track-menu" title="选择音轨" aria-expanded="false" aria-controls="playlist"><span id="track-title">Tidal Drift</span><svg><use href="#i-down"/></svg></button>
+          <div id="track-source">潮汐漫游 · 内置音轨</div>
+        </div>
+        <div class="playlist" id="playlist" hidden aria-label="选择音轨"></div>
+      </div>
+      <div class="transport">
+        <button id="previous" class="icon-button skip" aria-label="上一首" title="上一首"><svg><use href="#i-prev"/></svg></button>
+        <button id="play" class="play" aria-label="播放" title="播放（空格）"><svg><use href="#i-play"/></svg></button>
+        <button id="next" class="icon-button skip" aria-label="下一首" title="下一首"><svg><use href="#i-next"/></svg></button>
+      </div>
+      <div class="volume"><button id="mute" class="icon-button" aria-label="静音" title="静音"><svg><use href="#i-vol"/></svg></button><input id="volume" type="range" min="0" max="100" value="72" aria-label="音量"></div>
+    </div>
+    <div class="timeline"><time id="elapsed">0:00</time><input id="seek" type="range" min="0" max="1000" value="0" step="any" aria-label="播放进度"><time id="duration">1:03</time></div>
+  </section>
+  <div id="notice" role="alert" hidden></div>
+</div>
+<audio id="audio" preload="metadata"></audio>
+<script>/*ASSETS*/</script>
+<script>/*SCENE*/</script>
+<script>/*PLAYER*/</script>
+</body>
+</html>
