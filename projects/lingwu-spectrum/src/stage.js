@@ -67,7 +67,7 @@ export function createStage(canvas,image){
   const palette=new Float32Array(3)
   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
   let elapsed=0,phase=0,aspect=1,scale=1,foot=.18,w=0,h=0,quality=1,frames=0,slow=0,now,previousFrame=-1
-  let x=0,y=0,aimX=0,aimY=0,zoom=1,currentZoom=1
+  let x=0,y=0,aimX=0,aimY=0,zoom=1,currentZoom=1,accumulated=0
   canvas.addEventListener('pointermove',e=>{
     aimX=e.clientX/innerWidth-.5;aimY=e.clientY/innerHeight-.5
   })
@@ -83,6 +83,15 @@ export function createStage(canvas,image){
   }
   canvas.addEventListener('dblclick',restoreView)
   function draw(item,mode,audio,dt,transition=0){
+    accumulated+=dt
+    if(accumulated<1/85&&now===item&&!item.dirty)return
+    dt=accumulated
+    accumulated=0
+    // 新舞步尚未解码时，上一帧的纹理仍然有效，舞台照常绘制。
+    if(now&&now!==item&&(item.video.readyState<2||item.video.seeking)){
+      item=now
+      mode=now.mode
+    }
     const {video,clip}=item
     const motion=reduce.matches ? .22 : 1
     const fade=now?1-Math.exp(-dt*5.1):1
@@ -97,12 +106,13 @@ export function createStage(canvas,image){
       gl.activeTexture(gl.TEXTURE3)
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
     }
-    if(now!==item&&(video.readyState<2||video.seeking))return
+    if(!now&&(video.readyState<2||video.seeking))return
     if((now!==item||item.dirty)&&video.readyState>=2&&!video.seeking){
       gl.activeTexture(gl.TEXTURE0)
       gl.bindTexture(gl.TEXTURE_2D,videoTexture)
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,video)
       item.dirty=false
+      item.mode=mode
       if(now!==item)previousFrame=-1
       now=item
     }
@@ -182,8 +192,8 @@ export function createStage(canvas,image){
     if(!document.hidden&&audio.playing){
       frames++
       if(dt>.041)slow++
-      if(frames>125){
-        if(slow>62&&quality>.66)quality*=.84
+      if(frames>=36){
+        if(slow>19&&quality>.66)quality*=.84
         frames=slow=0
       }
     }

@@ -1,7 +1,7 @@
 import {createStage} from './stage.js'
 import {createMeter} from '../../../src/analyser.js'
 import {analyzeSong,choreography} from './arrangement.js'
-import {clips,keys,colors,createDeck} from './decks.js'
+import {clips,keys,colors,createDeck,refreshFrame} from './decks.js'
 import palace from './palace.png'
 import theme from '../media/theme.m4a?url'
 const files=import.meta.glob('../media/{fox,trio,fan}.mp4',{eager:true,query:'?url',import:'default'})
@@ -409,13 +409,10 @@ function render(t){
   const dt=Math.min(.06,Math.max(0,(t-last)*.001))
   last=t
   syncDance()
-  const {video,clip}=current
+  const {video}=current
   meter.scan(dt,audio||video,{})
   if(video.readyState>=2&&!video.seeking){
-    if(!video.requestVideoFrameCallback){
-      const id=Math.floor(video.currentTime*clip.fps)
-      if(id!==current.frame){current.frame=id;current.dirty=true}
-    }
+    refreshFrame(current,t)
     if(t-preview>80){update();preview=t}
   }
   stage.draw(current,index,meter.signal,dt,transition)

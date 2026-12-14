@@ -259,7 +259,8 @@ function animate(now){
     const active=stage.active
     const dance=active?.theme.labels?.[genre]
     const prefix=active?.theme.id==='lingwu'?(active.mode==='auto'?'随乐 · ':'舞姿 · '):''
-    audio.render(dance&&prefix+dance,active?.scene.sections)
+    const loadingDance=active?.theme.labels?.[active.scene.loadingDance]
+    audio.render(loadingDance?'正在准备'+loadingDance:dance&&prefix+dance,active?.scene.sections)
     if(active&&$('#perform span').textContent!==active.actionLabel())updateAction()
   }
   requestAnimationFrame(animate)

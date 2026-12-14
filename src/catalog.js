@@ -54,8 +54,14 @@ function loadScore(){
     script.src='assets/lingwu-score.js'
     script.onload=()=>{
       script.remove()
-      if(typeof window.LingwuScore==='string')resolve(window.LingwuScore)
-      else reject(Error('《紫罗扇》配乐文件无法读取。'))
+      const src=window.LingwuScore
+      if(typeof src!=='string'){reject(Error('《紫罗扇》配乐文件无法读取。'));return}
+      if(src.startsWith('data:')){resolve(src);return}
+      // 波形、选舞和播放共用一次下载，跳转时直接读取浏览器内的配乐。
+      resolve(fetch(src).then(response=>{
+        if(!response.ok)throw Error('无法下载《紫罗扇》配乐。')
+        return response.blob()
+      }).then(file=>URL.createObjectURL(file)))
     }
     script.onerror=()=>{script.remove();reject(Error('无法读取《紫罗扇》配乐，请检查 assets 目录。'))}
     document.head.append(script)

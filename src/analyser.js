@@ -66,6 +66,8 @@ export function createMeter(){
   }
   function scan(dt,media,track){
     signal.playing=!!analyser&&!media.paused&&media.readyState>=2
+    signal.seeking=media.seeking
+    signal.paused=media.paused
     signal.position=media.currentTime
     signal.duration=Number.isFinite(media.duration)?media.duration:0
     signal.bpm=track.bpm||0

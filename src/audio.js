@@ -45,12 +45,13 @@ function timeline(){
     if(top>0)for(let i=0;i<length;i++)wave[i]=(wave[i]/top)**.72
     last=-1
   }
-  function render(media,sections){
+  function render(media,sections,preview){
     const duration=Number.isFinite(media.duration)?media.duration:0
-    const at=duration?media.currentTime/duration:0
+    const position=preview??media.currentTime
+    const at=duration?position/duration:0
     const w=peaks.clientWidth*2,h=peaks.clientHeight*2
     if(!w||!h)return
-    const current=timecode(media.currentTime),end=timecode(duration)
+    const current=timecode(position),end=timecode(duration)
     if(now.textContent!==current)now.textContent=current
     if(total.textContent!==end)total.textContent=end
     const x=Math.round(at*w)
@@ -123,7 +124,7 @@ export function audioPlayer(meter,notify,close){
     media.play().catch(e=>{if(e.name!=='AbortError')notify('无法播放，请选择浏览器支持的音乐文件。')})
   }
   function toggle(){
-    if(loading){loading.start=!loading.start;syncPlay();return}
+    if(loading){loading.start=!loading.start;if(loading.start)graph();syncPlay();return}
     media.paused?play():media.pause()
   }
   function mute(){
@@ -150,7 +151,16 @@ export function audioPlayer(meter,notify,close){
     const name=(dance||track.credit)+(track.bpm?' · '+track.bpm+' BPM':'')
     if($('#detail').textContent!==name)$('#detail').textContent=name
   }
+  let preview,seekTimer
+  function finishSeek(){
+    clearTimeout(seekTimer)
+    if(preview==null)return
+    media.currentTime=preview
+    preview=undefined
+  }
   async function select(index,start=true){
+    clearTimeout(seekTimer)
+    preview=undefined
     current=(index+songs.length)%songs.length
     const track=song()
     loading=null
@@ -162,6 +172,7 @@ export function audioPlayer(meter,notify,close){
     renderList()
     if(!track.src){
       const request=loading={start}
+      if(start)graph()
       media.pause()
       media.removeAttribute('src')
       media.load()
@@ -225,7 +236,14 @@ export function audioPlayer(meter,notify,close){
   }
   paintRange(voice)
   syncVolume()
-  seek.oninput=()=>{if(Number.isFinite(media.duration))media.currentTime=media.duration*Number(seek.value)/10000}
+  // 拖动时先移动波形上的指针，松开或短暂停留再定位音频和舞姿。
+  seek.oninput=()=>{
+    if(!Number.isFinite(media.duration))return
+    preview=media.duration*Number(seek.value)/10000
+    clearTimeout(seekTimer)
+    seekTimer=setTimeout(finishSeek,100)
+  }
+  seek.onchange=finishSeek
   $('#add').onclick=$('#import').onclick=()=>files.click()
   files.onchange=()=>{importFiles(files.files,document.body.dataset.theme||'galaxy');files.value=''}
   function updateCalls(view){
@@ -240,7 +258,7 @@ export function audioPlayer(meter,notify,close){
     calls.update(view,meter.signal,song().id==='thunder'?0:song().id==='mist'?1:2)
   }
   function render(dance,sections){
-    view.render(media,sections)
+    view.render(media,sections,preview)
     info(dance)
     equalizer.clearRect(0,0,56,36)
     equalizer.fillStyle='#ffe0a9'

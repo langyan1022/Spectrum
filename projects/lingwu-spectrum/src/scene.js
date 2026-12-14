@@ -1,6 +1,6 @@
 import {createStage} from './stage.js'
 import {analyzeSong,choreography} from './arrangement.js'
-import {clips,keys,colors,createDeck} from './decks.js'
+import {clips,keys,colors,createDeck,refreshFrame} from './decks.js'
 import palace from './palace.png'
 import fox from '../media/stage/fox.mp4?url'
 import trio from '../media/stage/trio.mp4?url'
@@ -10,38 +10,65 @@ const masks=[fox,trio,fan]
 
 // 万象只播放主页面的音乐。三个静音视频提供衣纹、轮廓和粒子运动数据。
 export async function createScene(canvas,mode,{track:readTrack,position:readPosition,notify}){
-  const image=new Image(),decks=new Map(),plans=new WeakMap()
+  const image=new Image(),decks=new Map(),loads=new Map(),plans=new WeakMap()
+  const downloads=new AbortController()
   image.src=palace
   let song,job,routine,sections,stage,current,disposed=false
-  let revision=-1,position=0,origin=0,part=-1,preload,changed=true
-  function deck(index){
-    if(!decks.has(index)){
-      const item=createDeck(keys[index],masks[index],true)
-      item.video.onerror=()=>{if(!disposed)notify('舞姿文件读取失败，请使用支持 H.264 的浏览器。')}
-      decks.set(index,item)
+  let revision=-1,position=0,origin=0,changed=true,preload
+  let waitingSince=0,waitingFor=-1
+  async function loadDeck(index){
+    let src=masks[index]
+    // 完整缓存动作后用本地地址定位。服务器即使不支持 Range，也能准确跳到任意帧。
+    if(!src.startsWith('data:')){
+      const response=await fetch(src,{signal:downloads.signal,cache:'force-cache'})
+      if(!response.ok)throw Error('舞姿下载失败，请刷新页面重试。')
+      const data=await response.blob()
+      if(disposed)return
+      src=URL.createObjectURL(data)
     }
-    return decks.get(index)
+    const item=createDeck(keys[index],src,true)
+    item.index=index
+    item.video.loop=true
+    decks.set(index,item)
+    return new Promise((resolve,reject)=>{
+      item.video.addEventListener('loadeddata',()=>resolve(item),{once:true})
+      item.video.addEventListener('error',()=>reject(Error('无法解码舞姿数据，请使用支持 H.264 的浏览器。')),{once:true})
+    })
+  }
+  function prepare(index){
+    if(!loads.has(index)){
+      const ready=loadDeck(index)
+      loads.set(index,ready)
+      ready.catch(error=>{if(!disposed)notify(error.message)})
+    }
+    return loads.get(index)
+  }
+  function prepareDances(){
+    if(mode!=='auto'||disposed)return
+    // 三人舞和白狐引较短，先准备好，避免整支长扇舞阻塞跨段跳转。
+    for(const index of [1,0,2])prepare(index)
+  }
+  function release({video}){
+    video.pause()
+    if(video.src.startsWith('blob:'))URL.revokeObjectURL(video.src)
+    video.removeAttribute('src')
+    video.load()
   }
   function dispose(){
     disposed=true
     clearTimeout(preload)
     job?.cancel()
-    for(const {video} of decks.values()){
-      video.pause()
-      if(video.src.startsWith('blob:'))URL.revokeObjectURL(video.src)
-      video.removeAttribute('src')
-      video.load()
-    }
+    downloads.abort()
+    for(const item of decks.values())release(item)
     decks.clear()
+    loads.clear()
   }
   window.addEventListener('pagehide',dispose,{once:true})
   async function setSong(track){
     job?.cancel()
-    clearTimeout(preload)
-    current?.video.pause()
     song=track?.src?track:null
     job=routine=sections=null
-    part=-1
+    waitingFor=-1
     origin=0
     changed=true
     if(!track?.src)return
@@ -68,36 +95,62 @@ export async function createScene(canvas,mode,{track:readTrack,position:readPosi
   }
   function setMode(next){
     mode=next
-    part=-1
+    waitingFor=-1
     changed=true
-    clearTimeout(preload)
     origin=mode==='auto'?0:position
+    if(mode!=='auto')prepare(keys.indexOf(mode))
+    prepareDances()
   }
   function summon(){stage.burst(.5,.48)}
+  if(mode==='auto'){
+    prepare(0)
+    preload=setTimeout(prepareDances,120)
+  }else prepare(keys.indexOf(mode))
   await Promise.all([image.decode(),setSong(readTrack())])
   if(disposed)return
   stage=createStage(canvas,image)
   canvas.addEventListener('click',e=>stage.burst(e.clientX/innerWidth,e.clientY/innerHeight))
   const initial=mode==='auto'?routine?.locate(readPosition(),true).part.id??0:keys.indexOf(mode)
-  current=deck(initial)
-  if(current.video.readyState<2)await new Promise((resolve,reject)=>{
-    current.video.addEventListener('loadeddata',resolve,{once:true})
-    current.video.addEventListener('error',()=>reject(Error('无法解码舞姿数据。')),{once:true})
-  })
+  current=await prepare(initial)
+  if(disposed)return
 
+  function play(item,playing,rate){
+    const {video}=item
+    if(Math.abs(video.playbackRate-rate)>.004)video.playbackRate=rate
+    if(!playing){
+      if(!video.paused)video.pause()
+    }else if(video.paused&&!item.blocked&&!video.error){
+      video.play().catch(error=>{
+        if(error.name==='AbortError'||disposed||!video.src)return
+        item.blocked=true
+        notify('请点击画面以恢复舞蹈。')
+      })
+    }
+  }
+  canvas.addEventListener('pointerdown',()=>{
+    for(const item of decks.values())item.blocked=false
+  })
+  function show(dt,signal,fade,now){
+    play(current,!signal.paused,current.rate||1)
+    refreshFrame(current,now)
+    stage.draw(current,current.index,signal,dt,fade)
+    return current.index
+  }
   function render(dt,signal){
+    const now=performance.now()
     const track=readTrack()
     if((track?.src?track:null)!==song)setSong(track)
+    if(signal.seeking||(mode==='auto'&&!routine)){
+      changed=true
+      return show(dt,signal,0,now)
+    }
     const t=signal.position
     const loop=signal.duration>0&&position>signal.duration-.45&&t<.45
-    const jump=changed||(!loop&&revision!==signal.revision)
+    const jump=!loop&&(changed||revision!==signal.revision)
+    changed=false
     revision=signal.revision
     position=t
     if(jump)stage.reset()
-    if(mode==='auto'&&!routine){
-      stage.draw(current,keys.indexOf(current.id),signal,dt)
-      return
-    }
     let index,rate=1,fade=0,cursor
     if(mode==='auto'){
       const cue=routine.locate(t,jump)
@@ -105,41 +158,48 @@ export async function createScene(canvas,mode,{track:readTrack,position:readPosi
       rate=cue.rate
       cursor=cue.cursor
       fade=cue.transition
-      if(part!==cue.number){
-        part=cue.number
-        clearTimeout(preload)
-        const next=routine.plan[(part+1)%routine.plan.length].id
-        if(next!==index&&!decks.has(next))preload=setTimeout(()=>deck(next),300)
-      }
     }else{
       index=keys.indexOf(mode)
       const clip=clips[index]
       if(t<origin||loop)origin=0
       cursor=(t-origin)%(clip.count/clip.fps)
     }
-    const item=deck(index),{video,clip}=item
-    const entering=current!==item
-    if(entering){current.video.pause();current=item}
+    const clip=clips[index]
     const target=Math.min(cursor,(clip.count-1)/clip.fps)
-    const delta=Math.abs(video.currentTime-target)
-    if((jump||entering||(!video.seeking&&delta>.14))&&delta>.01){
+    const item=decks.get(index)
+    const entering=current!==item
+    const first=entering&&waitingFor!==index
+    if(first){waitingSince=now;waitingFor=index}
+    if(!item||item.video.readyState<1){
+      prepare(index)
+      return show(dt,signal,0,now)
+    }
+    const {video}=item
+    const drift=target-video.currentTime
+    const distance=Math.abs(drift)
+    const precise=jump||signal.paused||first||!item.positioned
+    const threshold=precise ? .5/clip.fps : .38
+    if(!video.seeking&&distance>threshold&&
+      (precise||!item.seekAt||now-item.seekAt>700)){
+      item.seekAt=now
       video.currentTime=target
-      item.frame=Math.floor(target*clip.fps)
-      item.dirty=true
     }
-    if(video.playbackRate!==rate)video.playbackRate=rate
-    if(signal.playing&&video.paused&&!video.ended){
-      video.play().catch(error=>{
-        if(error.name!=='AbortError'&&!disposed)notify('请点击画面以恢复舞蹈。')
-      })
-    }else if(!signal.playing&&!video.paused)video.pause()
-    if(!video.requestVideoFrameCallback){
-      const frame=Math.floor(video.currentTime*clip.fps)
-      if(item.frame!==frame){item.frame=frame;item.dirty=true}
+    item.positioned=true
+    if(entering&&(video.readyState<2||video.seeking||video.error)){
+      return show(dt,signal,0,now)
     }
-    changed=false
-    stage.draw(item,index,signal,dt,fade)
-    return index
+    if(entering){
+      current.video.pause()
+      current=item
+    }
+    waitingFor=-1
+    // 小幅误差靠调速消除，不能每帧重发定位请求，否则解码器始终追不上音乐。
+    const correction=video.seeking||distance<.045?0:Math.max(-.12,Math.min(.12,drift*.62))
+    current.rate=rate+correction
+    return show(dt,signal,fade,now)
   }
-  return {render,summon,reset:stage.restoreView,setMode,get sections(){return mode==='auto'?sections:null}}
+  return {render,summon,reset:stage.restoreView,setMode,
+    get sections(){return mode==='auto'?sections:null},
+    get loadingDance(){return waitingFor>=0&&performance.now()-waitingSince>400?waitingFor:-1}
+  }
 }
