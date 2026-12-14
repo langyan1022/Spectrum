@@ -7,8 +7,8 @@ import flight from '../motion/flight.bin.gz?url'
 async function decode(url){
   const response=await fetch(url)
   if(!response.ok)throw Error('舞蹈数据读取失败')
-  const source=response.headers.get('content-encoding')==='gzip'?response.body:
-    response.body.pipeThrough(new DecompressionStream('gzip'))
+  // fetch 已处理 HTTP 传输压缩，动作文件本身还需要解压一次。
+  const source=response.body.pipeThrough(new DecompressionStream('gzip'))
   const data=await new Response(source).arrayBuffer()
   const [count,fps,size,q,channels]=new Float32Array(data,0,5)
   const track=new Float32Array(data,20,12*count)
