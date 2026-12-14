@@ -2,14 +2,14 @@
 
 用启用 WebGL 2 的浏览器打开[四境天音](web/index.html)，按空格播放，按 F 全屏。可以单独复制 web 目录里的任意一个 HTML 文件到其他电脑离线播放。五个文件都有四个主题和四首音乐，区别在于打开时的画面与曲目。
 
-[观看四境连续演示](Siyu.mp4)
+[观看四境连续演示](https://github.com/langyan1022/Spectrum/releases/download/v1.0.0/Siyu.mp4)
 
 | 数字键 | 独立入口 | 配乐 | 点击画面或按回车 | 录制片段 |
 | --- | --- | --- | --- | --- |
-| 1 | [扶桑神树](web/fusang.html) | [日出东溟](music/dawn.mp3) · 88 BPM | 万枝化蝶 | [播放](fusang.mp4) |
-| 2 | [时空奇点](web/void.html) | [临界](music/horizon.mp3) · 126 BPM | 双极喷流 | [播放](void.mp4) |
-| 3 | [敦煌 · 九天玄乐](web/dunhuang.html) | [飞天引](music/silk.mp3) · 108 BPM | 千瓣盛放 | [播放](dunhuang.mp4) |
-| 4 | [天机仪 · 浑天星斗](web/huntian.html) | [星汉无垠](music/orbit.mp3) · 98 BPM | 星宿合璧 | [播放](huntian.mp4) |
+| 1 | [扶桑神树](web/fusang.html) | [日出东溟](music/dawn.mp3) · 88 BPM | 万枝化蝶 | [播放](https://github.com/langyan1022/Spectrum/releases/download/v1.0.0/fusang.mp4) |
+| 2 | [时空奇点](web/void.html) | [临界](music/horizon.mp3) · 126 BPM | 双极喷流 | [播放](https://github.com/langyan1022/Spectrum/releases/download/v1.0.0/void.mp4) |
+| 3 | [敦煌 · 九天玄乐](web/dunhuang.html) | [飞天引](music/silk.mp3) · 108 BPM | 千瓣盛放 | [播放](https://github.com/langyan1022/Spectrum/releases/download/v1.0.0/dunhuang.mp4) |
+| 4 | [天机仪 · 浑天星斗](web/huntian.html) | [星汉无垠](music/orbit.mp3) · 98 BPM | 星宿合璧 | [播放](https://github.com/langyan1022/Spectrum/releases/download/v1.0.0/huntian.mp4) |
 
 ## 播放和视角
 

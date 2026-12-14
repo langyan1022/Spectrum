@@ -1,6 +1,6 @@
 # 北冥 · 鲲鹏九天
 
-使用支持 WebGL 2 的浏览器打开 [独立网页](web/index.html)，按空格播放《扶摇》。第 5 秒左右巨鲲开始迎面游来，约第 8 秒展开双翼，约第 20 秒潜回海中。[25 秒有声预览](Kunpeng.mp4)
+使用支持 WebGL 2 的浏览器打开 [独立网页](web/index.html)，按空格播放《扶摇》。第 5 秒左右巨鲲开始迎面游来，约第 8 秒展开双翼，约第 20 秒潜回海中。[25 秒有声预览](https://github.com/langyan1022/Spectrum/releases/download/v1.0.0/Kunpeng.mp4)
 
 ## 操作
 

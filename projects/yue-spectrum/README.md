@@ -1,6 +1,6 @@
 # 月下霓裳
 
-用支持 WebGL 2 的浏览器打开 [离线网页](./web/index.html)，按空格开始。音乐、舞姿和月夜背景都在同一个网页文件里。拖入本地音乐即可播放，音频分析在浏览器内完成。[有声预览](./Moonlight.mp4) 展示《逐电》整首的科目三。
+用支持 WebGL 2 的浏览器打开 [离线网页](./web/index.html)，按空格开始。音乐、舞姿和月夜背景都在同一个网页文件里。拖入本地音乐即可播放，音频分析在浏览器内完成。[有声预览](https://github.com/langyan1022/Spectrum/releases/download/v1.0.0/Moonlight.mp4) 展示《逐电》整首的科目三。
 
 1. 想看独舞到群舞的变化，播放《流光引》，约五秒后两位舞者依次进场。在画面上轻点或按回车也可以邀请她们共舞。
 2. 按右方向键播放《逐电》，从起势到收势连续跳约一分钟的科目三。拖动进度条可直接定位舞姿。
@@ -38,7 +38,7 @@ Create a widescreen 16:9 panoramic cinematic background matte painting, an origi
 
 <details><summary>独立的造型研究资料</summary>
 
-[人物造型参考](./.review/face-study.png) 保存在本地研究目录，未载入网页。内置 imagegen 使用了以下提示词。
+[人物造型参考](../../originals/exec-11079def-7422-49b5-80d6-c69e6e050686.png) 保存在原画目录，未载入网页。内置 imagegen 使用了以下提示词。
 
 Generate one SQUARE professional 3D character look-development facial reference map. A single original extremely beautiful ethereal adult Chinese woman, age 28, an elegant classical Chinese Tang court celestial dancer, in the sophisticated painterly semi-realistic style of a high-budget Chinese fantasy cinematic animation. Very symmetrical, EXACT straight-on front view, neutral head angle, graceful long delicately tapered almond eyes with dark lashes and delicate dark eyeliner, slightly lowered eyelids, silky elegant long eyebrows, dark brown irises, a speck of warm gold reflected in both eyes, serene expression with the slightest smile, small rose vermilion lips, slender defined straight nose, porcelain luminous pale peach complexion, pale blush and a tiny exquisite red and gold three-petal huadian ornament painted in the middle of her forehead. Shining raven black hair completely pulled back away from the face, both temples exposed, no stray hair on face, small gold earrings. Head fills the whole square image, tightly cropped just above the hairline and just below the tip of the chin. Ears visible both sides. Entire oval face unobstructed, face centered exactly. Even neutral diffuse ambient frontal lighting, soft sculpted skin and delicate cinematic details, no strong directional light, flat black backdrop. No head tilt, no model sheet, no line art, no guide lines, no grids, no text, no border, no logos, no shoulders or body. A single frontal face.
 

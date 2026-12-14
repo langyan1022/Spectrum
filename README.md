@@ -1,16 +1,22 @@
 # 万象声境
 
-双击 [index.html](./index.html) 打开合并页。使用支持 WebGL 2 的 Chrome 或 Edge，开启浏览器图形加速。页面可离线运行。复制播放器到别处时，请将 `index.html` 和整个 `assets` 文件夹放在一起。
+[下载离线播放器](https://github.com/langyan1022/Spectrum/releases/download/v1.0.0/Spectrum-Player.zip) · [浏览全部配乐演示](https://github.com/langyan1022/Spectrum/releases/tag/v1.0.0)
 
-共 31 个主题、17 首内置配乐。[观看《飞天引》66 秒八景实录](./previews/Spirits.mp4) · [查看八个新主题](./previews/Spirits.jpg) · [查看全部主题](./previews/Themes.jpg)
+解压后用 Chrome 或 Edge 打开 `Spectrum/index.html`，开启浏览器图形加速。按空格播放，按 T 选择主题，也可以把自己的音乐拖入页面。播放器支持离线使用，需要 WebGL 2。
+
+已经克隆仓库时，可以直接打开根目录的 [index.html](./index.html)。复制播放器到别处时，请将 `index.html` 和整个 `assets` 文件夹放在一起。
+
+共 31 个主题、17 首内置配乐。[观看《飞天引》66 秒八景实录](https://github.com/langyan1022/Spectrum/releases/download/v1.0.0/Spirits.mp4) · [查看全部主题](./previews/Themes.jpg)
+
+![八个新主题预览](./previews/Spirits.jpg)
 
 ## 新作
 
-打开 [天门洞开](./index.html#heaven)，按空格播放《日出东溟》。南天门平时紧闭，双门随乐句逐渐开启，约在 16.4 秒、38.3 秒和 60.1 秒完全打开。镜头沿御道穿过云海，跟随仙鹤升至凌霄宝殿前。飞行时按空格可以停下来查看殿群。按回车或轻点画面可以主动登天。[观看 30 秒配乐实录](./previews/Heaven.mp4) · [观看穿门动图](./previews/HeavenFlight.webp)
+打开 [天门洞开](./index.html#heaven)，按空格播放《日出东溟》。南天门平时紧闭，双门随乐句逐渐开启，约在 16.4 秒、38.3 秒和 60.1 秒完全打开。镜头沿御道穿过云海，跟随仙鹤升至凌霄宝殿前。飞行时按空格可以停下来查看殿群。按回车或轻点画面可以主动登天。[观看 30 秒配乐实录](https://github.com/langyan1022/Spectrum/releases/download/v1.0.0/Heaven.mp4) · [观看穿门动图](./previews/HeavenFlight.webp)
 
-打开 [青丘九尾](./index.html#fox)，按空格播放《流光引》。灵狐在云海间疾跑，脚掌触云时带起火星。约在 9.7 秒和 28.9 秒，两次追月分别从不同方向掠过镜头。按回车或轻点画面也能触发追月。[观看 34 秒配乐实录](./previews/Fox.mp4) · [观看追月动图](./previews/FoxLeap.webp) · [查看连续画面](./previews/FoxFlight.jpg)
+打开 [青丘九尾](./index.html#fox)，按空格播放《流光引》。灵狐在云海间疾跑，脚掌触云时带起火星。约在 9.7 秒和 28.9 秒，两次追月分别从不同方向掠过镜头。按回车或轻点画面也能触发追月。[观看 34 秒配乐实录](https://github.com/langyan1022/Spectrum/releases/download/v1.0.0/Fox.mp4) · [观看追月动图](./previews/FoxLeap.webp) · [查看连续画面](./previews/FoxFlight.jpg)
 
-打开 [孔雀明王](./index.html#peacock)，按空格播放《飞天引》。平时尾羽收拢，节拍渐强时逐步抬起，约在 13.4 秒、31.2 秒和 49 秒时快速开屏。换曲后会根据新曲的强弱变化重新安排。也可以直接观看 [22 秒自动开屏实录](./previews/Peacock.mp4)。
+打开 [孔雀明王](./index.html#peacock)，按空格播放《飞天引》。平时尾羽收拢，节拍渐强时逐步抬起，约在 13.4 秒、31.2 秒和 49 秒时快速开屏。换曲后会根据新曲的强弱变化重新安排。也可以直接观看 [22 秒自动开屏实录](https://github.com/langyan1022/Spectrum/releases/download/v1.0.0/Peacock.mp4)。
 
 按 T 选择「新作 8」，用方括号键在八个主题间循环。按 F 全屏，按 H 隐藏控件。回到「全部 31」可浏览完整列表。
 
@@ -29,7 +35,7 @@
 
 ## 奇观
 
-按 T 选择「奇观 8」。[观看《万马踏云》24 秒实录](./previews/Stampede.mp4) · [观看《天劫与星尘》四个主题的演示](./previews/Tempest.mp4) · [观看 65 秒配乐预览](./previews/Wonders.mp4) · [查看八个主题](./previews/Wonders.jpg)
+按 T 选择「奇观 8」。[观看《万马踏云》24 秒实录](https://github.com/langyan1022/Spectrum/releases/download/v1.0.0/Stampede.mp4) · [观看《天劫与星尘》四个主题的演示](https://github.com/langyan1022/Spectrum/releases/download/v1.0.0/Tempest.mp4) · [观看 65 秒配乐预览](https://github.com/langyan1022/Spectrum/releases/download/v1.0.0/Wonders.mp4) · [查看八个主题](./previews/Wonders.jpg)
 
 | 主题 | 随音乐变化的画面 | 按回车或轻点画面 |
 | --- | --- | --- |
@@ -87,14 +93,23 @@
 
 ## 文件
 
-- `projects` 包含 10 个原项目和新增的 `wonders-spectrum`，保留独立网页、配乐、动作数据、演示视频、测试和各自的 `.review` 制作目录。银河的制作目录包含两版星系的源码和素材。
-- `originals` 保存本次会话生成的 19 张原画。`previews` 保存银河预览、合并页截图和配乐演示。各个项目的视频仍在各自目录中。
+- `projects` 包含 10 个原项目和新增的 `wonders-spectrum`，保留独立网页、配乐、动作数据和测试。银河的两版源码、星点数据和内置配乐位于 `projects/galaxy-spectrum/.review`。
+- `originals` 保存 19 张原画。`previews` 保存银河预览、合并页截图和动图。MP4 配乐演示可从 [GitHub Release](https://github.com/langyan1022/Spectrum/releases/tag/v1.0.0) 单独下载。
 - `src` 是合并页源码。`assets` 包含播放器、按需载入的场景、缩略图和样式。合并页共用一个音频播放器。切换后会释放上一场景的图形资源。
-- `.review` 保存合并页的浏览器检查脚本和检查截图。
 
 ## 重新构建
 
-使用本机 Node.js 24 在本目录运行 `node build.mjs`。构建工具使用月下霓裳项目中已有的 Vite，其他场景沿用各自项目的依赖。单独构建可以运行 `node build.mjs galaxy tides player`。原项目已发布的独立 HTML 保持原样。
+重新构建合并页需要 Node.js 24 和 npm。首次克隆后，在仓库根目录用 PowerShell 安装各项目的依赖并构建。
+
+```powershell
+foreach ($lock in Get-ChildItem -File -Path projects/*/package-lock.json) {
+    npm ci --prefix $lock.Directory.FullName
+    if ($LASTEXITCODE) { throw $lock.Directory.Name }
+}
+node build.mjs
+```
+
+单独构建可以运行 `node build.mjs galaxy tides player`。原项目已发布的独立 HTML 保持原样。
 
 更新「新作」时运行 `node build.mjs player`。八景的封面、场景和共用的 Three.js 会一起打包到 `assets/player.js`，进入场景时只为当前主题创建粒子。替换 `assets/covers` 中的八景封面后也请重新构建播放器。
 

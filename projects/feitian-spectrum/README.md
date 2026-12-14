@@ -1,6 +1,6 @@
 # 霓裳飞天
 
-打开 [离线网页](web/index.html)，按空格播放《飞天引》。网页内有三首配乐和三组真人舞姿，单独复制 HTML 文件即可使用。也可以观看 [38 秒有声演示](Feitian.mp4)。
+打开 [离线网页](web/index.html)，按空格播放《飞天引》。网页内有三首配乐和三组真人舞姿，单独复制 HTML 文件即可使用。也可以观看 [38 秒有声演示](https://github.com/langyan1022/Spectrum/releases/download/v1.0.0/Feitian.mp4)。
 
 ## 演奏与换舞
 
