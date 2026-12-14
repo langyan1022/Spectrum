@@ -8,18 +8,18 @@
 </p>
 
 <p align="center">
-  <a href="https://langyan1022.github.io/Spectrum/#galaxy/sun"><strong>▶ 在线体验 · 银河</strong></a>　 · 　
-  <a href="https://github.com/langyan1022/Spectrum/releases/download/v1.0.0/Spectrum-Player.zip">下载离线版</a>　 · 　
-  <a href="./GUIDE.md">使用与构建指南</a>
+  <a href="https://langyan1022.github.io/Spectrum/#galaxy/sun"><strong>▶ 在线体验 · 银河</strong></a> ·
+  <a href="https://github.com/langyan1022/Spectrum/releases/download/v1.0.0/Spectrum-Player.zip">离线下载</a> ·
+  <a href="./GUIDE.md">使用指南</a>
 </p>
 
 <p align="center">
-  <strong>万象声境</strong>　31 个音乐频谱主题　·　17 首内置配乐<br>
-  点开一幅画，按 <kbd>空格</kbd> 播放。也可以拖入自己的歌，听鼓点推开南天门。
+  <strong>万象声境</strong>　31 个频谱主题 · 17 首配乐<br>
+  点击预览，按 <kbd>空格</kbd> 播放或拖入音乐。
 </p>
 
 <p align="center">
-  <a href="#灵兽">灵兽</a>　✦　<a href="#山河">山河</a>　✦　<a href="#乐舞">乐舞</a>　✦　<a href="#星空">星空</a>　✦　<a href="#奇境">奇境</a>
+  <a href="#灵兽">灵兽</a>  ✦  <a href="#山河">山河</a>  ✦  <a href="#乐舞">乐舞</a>  ✦  <a href="#星空">星空</a>  ✦  <a href="#奇境">奇境</a>
 </p>
 
 ## 灵兽
@@ -311,7 +311,7 @@
 使用支持 WebGL 2 的浏览器并开启图形加速。下载离线版后，解压并打开 `Spectrum/index.html`。源码构建、原版网页与操作说明见 [使用指南](./GUIDE.md)，三维模型来源见 [素材说明](./projects/wonders-spectrum/CREDITS.md)。
 
 <p align="center">
-  <a href="https://langyan1022.github.io/Spectrum/#galaxy/sun">▶ 进入银河</a>　 · 　
-  <a href="https://langyan1022.github.io/Spectrum/#heaven">▶ 穿过南天门</a>　 · 　
+  <a href="https://langyan1022.github.io/Spectrum/#galaxy/sun">进入银河</a> ·
+  <a href="https://langyan1022.github.io/Spectrum/#heaven">穿过南天门</a> ·
   <a href="#灵兽">回到画廊 ↑</a>
 </p>
