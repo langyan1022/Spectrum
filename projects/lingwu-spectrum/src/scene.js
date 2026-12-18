@@ -1,5 +1,6 @@
 import {createStage} from './stage.js'
 import {analyzeSong,choreography} from './arrangement.js'
+import {originalExit} from './passage.js'
 import {clips,keys,colors,createDeck,refreshFrame} from './decks.js'
 import palace from './palace.png'
 import fox from '../media/stage/fox.mp4?url'
@@ -142,7 +143,7 @@ export async function createScene(canvas,mode,{track:readTrack,position:readPosi
     if((track?.src?track:null)!==song)setSong(track)
     if(signal.seeking||(mode==='auto'&&!routine)){
       changed=true
-      return show(dt,signal,0,now)
+      return show(dt,signal,null,now)
     }
     const t=signal.position
     const loop=signal.duration>0&&position>signal.duration-.45&&t<.45
@@ -158,11 +159,16 @@ export async function createScene(canvas,mode,{track:readTrack,position:readPosi
       rate=cue.rate
       cursor=cue.cursor
       fade=cue.transition
+      if(fade<0){
+        const next=routine.plan[cue.number+1]
+        if(next&&!(decks.get(next.id)?.video.readyState>=2))fade=0
+      }
     }else{
       index=keys.indexOf(mode)
       const clip=clips[index]
       if(t<origin||loop)origin=0
       cursor=(t-origin)%(clip.count/clip.fps)
+      fade=originalExit(clip,cursor,false)
     }
     const clip=clips[index]
     const target=Math.min(cursor,(clip.count-1)/clip.fps)
@@ -172,7 +178,7 @@ export async function createScene(canvas,mode,{track:readTrack,position:readPosi
     if(first){waitingSince=now;waitingFor=index}
     if(!item||item.video.readyState<1){
       prepare(index)
-      return show(dt,signal,0,now)
+      return show(dt,signal,null,now)
     }
     const {video}=item
     const drift=target-video.currentTime
@@ -186,7 +192,7 @@ export async function createScene(canvas,mode,{track:readTrack,position:readPosi
     }
     item.positioned=true
     if(entering&&(video.readyState<2||video.seeking||video.error)){
-      return show(dt,signal,0,now)
+      return show(dt,signal,null,now)
     }
     if(entering){
       current.video.pause()

@@ -3,7 +3,9 @@ import body from './figure.frag?raw'
 import points from './stardust.vert?raw'
 import sparks from './stardust.frag?raw'
 import finish from './lake.frag?raw'
+import crossing from './crossing.glsl?raw'
 import {weather} from './weather.js'
+import {createPassage} from './passage.js'
 import contacts from '../media/contacts.json'
 import outline from '../media/outline.json'
 import fox from '../media/fox-center.json'
@@ -38,7 +40,7 @@ function program(gl,vert,frag){
 export function createStage(canvas,image){
   const gl=canvas.getContext('webgl2',{antialias:false,alpha:false,depth:false,powerPreference:'high-performance'})
   if(!gl)throw Error('请在 Chrome 或 Edge 中开启图形加速并重新打开页面。')
-  const cloth=program(gl,plane,body),field=program(gl,points,sparks),lake=program(gl,plane,finish)
+  const cloth=program(gl,plane,body),field=program(gl,crossing+'\n'+points,sparks),lake=program(gl,plane,finish)
   function texture(i,wrap=gl.CLAMP_TO_EDGE){
     const tex=gl.createTexture()
     gl.activeTexture(gl.TEXTURE0+i)
@@ -49,7 +51,9 @@ export function createStage(canvas,image){
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
     return tex
   }
-  const videoTexture=texture(0)
+  let videoTexture=texture(0),heldTexture=texture(0)
+  const passage=createPassage()
+  let held,lastPose,previousFlight=0
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE)
   texture(1)
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image)
@@ -91,10 +95,36 @@ export function createStage(canvas,image){
     if(now&&now!==item&&(item.video.readyState<2||item.video.seeking)){
       item=now
       mode=now.mode
+      transition=null
     }
-    const {video,clip}=item
+    const {video}=item
     const motion=reduce.matches ? .22 : 1
-    const fade=now?1-Math.exp(-dt*5.1):1
+    if(!now&&(video.readyState<2||video.seeking))return
+    const initial=!now,changed=!initial&&now!==item
+    if(changed&&!passage.leaving){
+      // 换用另一张纹理上传新舞步，上一帧留在 GPU 上，快速连续切换时仍从原姿态出发。
+      const old=videoTexture
+      videoTexture=heldTexture
+      heldTexture=old
+      held=lastPose
+    }
+    const flight=passage.step(changed,transition,audio,dt)
+    gl.activeTexture(gl.TEXTURE0)
+    if((now!==item||item.dirty)&&video.readyState>=2&&!video.seeking){
+      gl.bindTexture(gl.TEXTURE_2D,videoTexture)
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,video)
+      item.dirty=false
+      item.mode=mode
+      if(now!==item)previousFrame=-1
+      now=item
+      lastPose={item,mode,n:Math.min(item.clip.count-1,Math.max(0,Math.floor(item.frame)))}
+    }
+    const pose=passage.leaving?held:lastPose
+    gl.bindTexture(gl.TEXTURE_2D,passage.leaving?heldTexture:videoTexture)
+    item=pose.item
+    mode=pose.mode
+    const {clip}=item,n=pose.n
+    const fade=initial?1:1-Math.exp(-dt*5.1)
     for(let i=0;i<3;i++)palette[i]+=((mode===i?1:0)-palette[i])*fade
     elapsed+=dt*motion
     phase+=dt*(.72+audio.mid*.5+audio.bass*.65+audio.kick*.45)*motion
@@ -106,17 +136,6 @@ export function createStage(canvas,image){
       gl.activeTexture(gl.TEXTURE3)
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
     }
-    if(!now&&(video.readyState<2||video.seeking))return
-    if((now!==item||item.dirty)&&video.readyState>=2&&!video.seeking){
-      gl.activeTexture(gl.TEXTURE0)
-      gl.bindTexture(gl.TEXTURE_2D,videoTexture)
-      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,video)
-      item.dirty=false
-      item.mode=mode
-      if(now!==item)previousFrame=-1
-      now=item
-    }
-    const n=Math.min(clip.count-1,Math.max(0,Math.floor(item.frame)))
     const cue=clip.cues[n]
     const speed=1-Math.exp(-dt*4.6)
     x+=(aimX*motion-x)*speed
@@ -135,7 +154,14 @@ export function createStage(canvas,image){
       }
     }
     for(let i=0;i<64;i++)levels[i]=Math.min(1,audio.levels[i]*.54+audio.bands[i]*1.2)
-    if(n>previousFrame&&n-previousFrame<clip.fps*.35&&audio.playing){
+    if(previousFlight>.32&&flight<=.32&&flight>=0&&!reduce.matches){
+      // 光点返回各个脚下时，水面从相同的位置泛开。
+      for(const [cx,cy] of mode===1?[0,2,4].map(i=>feet[n].slice(i,i+2)):[[cue[0],cue[1]]]){
+        env.ripple((cx-cue[0])*clip.aspect*cue[2]*scale,foot+(cue[1]-cy)*cue[2]*scale,.62+.42*audio.bass)
+      }
+    }
+    previousFlight=flight
+    if(n>previousFrame&&n-previousFrame<clip.fps*.35&&audio.playing&&Math.abs(flight)<.32){
       for(const [when,cx,cy,amount] of contacts[item.id]){
         if(when<=previousFrame)continue
         if(when>n)break
@@ -145,7 +171,6 @@ export function createStage(canvas,image){
     }
     previousFrame=n
     env.step(dt*motion,elapsed,aspect,foot,audio,palette[1])
-    const farewell=clip.performance<clip.count?Math.max(0,(n+1-clip.performance)/(clip.count-clip.performance)):0
     function use(program){
       gl.useProgram(program.p)
       const u=program.ids
@@ -160,7 +185,8 @@ export function createStage(canvas,image){
       if(u.centers)gl.uniform2fv(u.centers,centers)
       gl.uniform1i(u.mode,mode)
       gl.uniform1f(u.surge,env.surge)
-      gl.uniform1f(u.farewell,Math.max(farewell,transition*.82*motion))
+      gl.uniform1f(u.flight,flight)
+      gl.uniform1f(u.motion,motion)
       if(u.bins)gl.uniform1fv(u.bins,levels)
       return u
     }
@@ -175,7 +201,12 @@ export function createStage(canvas,image){
     gl.uniform4fv(u.falling,env.falling)
     const count=mode===1?202000:162000
     const density=Math.min(1,.94*scale*scale+.06)
-    const calls=[Math.round(count*quality*density),Math.round(51400*quality*Math.min(1,aspect*.87+.18)),8700,362,env.falling.length/4,1850]
+    const stars=Math.round(56200*quality*Math.min(1,.24+aspect*.59))
+    const people=Math.round(count*quality*density)
+    gl.uniform1i(u.stars,stars)
+    gl.uniform1i(u.people,people)
+    const total=Math.abs(flight)>.92?stars:Math.max(people,flight?stars:0)
+    const calls=[total,Math.round(51400*quality*Math.min(1,aspect*.87+.18)),8700,362,env.falling.length/4,1850]
     for(let layer=0;layer<calls.length;layer++){
       gl.uniform1i(u.layer,layer)
       gl.drawArrays(gl.POINTS,0,calls[layer])

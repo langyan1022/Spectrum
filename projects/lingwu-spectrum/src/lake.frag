@@ -99,14 +99,19 @@ vec3 water(vec2 p,vec2 uv){
       vec2 drift=(p-at)*vec2(1.,8.3);
       float len=length(drift);
       vec3 tint=hue(feet[j],.4);
-      col+=tint*(.085*bell(len*6.5)+.095*bell((len-.09-.016*sin(tm*2.))*95.))*(.63+mid);
-      if(j!=1)surface=mix(surface,at.y,1.-smoothstep(.052,.159,abs(p.x-at.x)));
+      float visible=1.-smoothstep(.08,.57,spread);
+      col+=tint*(.085*bell(len*6.5)+.095*bell((len-.09-.016*sin(tm*2.))*95.))*(.63+mid)*visible;
+      if(j!=1)surface=mix(surface,at.y,visible*(1.-smoothstep(.052,.159,abs(p.x-at.x))));
     }
   }
   float fade=max(0.,surface-p.y);
   vec2 mirror=screenUV(vec2(p.x,2.*surface-p.y)+movement*vec2(2.8,3.8));
   float wet=(.55+.31*wave.w)*(1.-smoothstep(-.005,.007,p.y-surface))*exp(-fade*4.5);
   col+=wet*(textureLod(light,mirror,1.75).rgb+textureLod(light,mirror,4.).rgb);
+  if(spread>.27){
+    vec2 pool=vec2(uv.x,foot+.74*sat(1.-p.y/foot))+movement*vec2(2.8,3.8);
+    col+=smoothstep(.27,.83,spread)*wet*(textureLod(light,pool,2.).rgb+.53*textureLod(light,pool,4.5).rgb);
+  }
   float radial=length(vec2(p.x,(p.y-foot)*8.7));
   float caustic=bell(radial*2.35)*smoothstep(.46,.99,.5+.5*sin((radial+.022*wave.w)*149.-phase*3.));
   float disc=exp(-radial*3.9);

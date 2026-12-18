@@ -24,34 +24,40 @@ void main(){
     // 舞者由逐帧的衣纹、光流和轮廓共同驱动。沿运动反方向留下短促的星尘。
     vec2 q=vec2(mode==1?a:crop.x+(a-.5)*.786,mode==1?.216+.784*b:b);
     q+=.0018*vec2(cos(phase*1.25+d*TAU+q.y*34.),sin(phase*1.5+c*TAU+q.x*34.));
-    vec2 f=sampleAt(q);
-    if(f.x<.085)return;
-    vec2 diff=1.85/dims;
-    vec2 dx=sampleAt(q+vec2(diff.x,0.))-sampleAt(q-vec2(diff.x,0.));
-    vec2 dy=sampleAt(q+vec2(0.,diff.y))-sampleAt(q-vec2(0.,diff.y));
-    float edge=sat(length(vec2(dx.x,dy.x))*1.98);
-    float detail=fabric(q);
-    float fold=sat(length(vec2(dx.y,dy.y))*3.6)*detail;
-    float energy=band(1.-b);
-    float lit=.18+.51*f.y+(.79+.09*detail)*edge+.68*fold;
-    float r=fract(c+phase*(.17+.12*d));
-    float flash=pow(.5+.5*sin(d*256.+tm*(2.+e*7.)),9.);
-    vec2 v=velocity(q);
-    float speed=sat(length(v)*37.);
-    float drift=pow(r,5.)*(.055*edge+.004+.016*energy+.034*surge);
-    p=atPoint(q);
-    float z=(d-.5)*(.035+.075*f.y)+.04*f.y;
-    p+=z*look*vec2(.38,-.25);
-    p+=vec2(sin(q.y*21.+phase*1.3+k*TAU),cos(q.x*28.+k*TAU-phase*.7)+.65)*drift;
-    p-=v*pow(e,4.)*(1.68+3.6*edge+2.*kick);
-    vec3 col=mix(hue(q,f.y),pearl,sat(.24*fold+.33*edge+.38*flash));
-    size=(.7+1.75*pow(k,3.)+flash*1.27+.49*energy+.24*speed)*(.88+.31*edge);
-    float energyScale=.68+.28*energy+.17*mid+.17*kick;
-    ink=col*f.x*lit*energyScale*(.40+.68*c+.82*flash)*(1.-.45*r*r);
-    float release=smoothstep(0.,.87,1.45*farewell-.53*d);
-    p+=release*vec2((k-.5)*1.16+.16*sin(p.y*11.+phase*1.7),.23+.57*e);
-    ink*=1.-smoothstep(.24+.23*k,.995,farewell);
-    if(k>.987&&flash>.32&&detail>.38){type=1;size*=2.55;ink*=1.48;}
+    vec2 f=spread>.9||idx>=people?vec2(0.):sampleAt(q);
+    bool onBody=f.x>=.085;
+    vec2 v=vec2(0.);
+    if(!onBody){
+      if(idx>=stars||spread<.2)return;
+      int group=mode==1?min(2,int(a*3.)):0;
+      vec2 head=atPoint(centers[group]);
+      p=vec2(head.x,mix(foot,head.y,b));
+    }else{
+      vec2 diff=1.85/dims;
+      vec2 dx=sampleAt(q+vec2(diff.x,0.))-sampleAt(q-vec2(diff.x,0.));
+      vec2 dy=sampleAt(q+vec2(0.,diff.y))-sampleAt(q-vec2(0.,diff.y));
+      float edge=sat(length(vec2(dx.x,dy.x))*1.98);
+      float detail=fabric(q);
+      float fold=sat(length(vec2(dx.y,dy.y))*3.6)*detail;
+      float energy=band(1.-b);
+      float lit=.18+.51*f.y+(.79+.09*detail)*edge+.68*fold;
+      float r=fract(c+phase*(.17+.12*d));
+      float flash=pow(.5+.5*sin(d*256.+tm*(2.+e*7.)),9.);
+      v=velocity(q);
+      float speed=sat(length(v)*37.);
+      float drift=pow(r,5.)*(.055*edge+.004+.016*energy+.034*surge);
+      p=atPoint(q);
+      float z=(d-.5)*(.035+.075*f.y)+.04*f.y;
+      p+=z*look*vec2(.38,-.25);
+      p+=vec2(sin(q.y*21.+phase*1.3+k*TAU),cos(q.x*28.+k*TAU-phase*.7)+.65)*drift;
+      p-=v*pow(e,4.)*(1.68+3.6*edge+2.*kick);
+      vec3 col=mix(hue(q,f.y),pearl,sat(.24*fold+.33*edge+.38*flash));
+      size=(.7+1.75*pow(k,3.)+flash*1.27+.49*energy+.24*speed)*(.88+.31*edge);
+      float energyScale=.68+.28*energy+.17*mid+.17*kick;
+      ink=col*f.x*lit*energyScale*(.40+.68*c+.82*flash)*(1.-.45*r*r);
+      if(k>.987&&flash>.32&&detail>.38){type=1;size*=2.55;ink*=1.48;}
+    }
+    if(spread>0.)crossSky(id,a,b,c,d,e,k,onBody,v,trail[0],p,ink,size,type,art);
   }else if(layer==1){
     // 外侧丝带的起点与水袖同步。发光经线的振幅分别取自 64 个频段。
     float signX=idx%2==0?-1.:1.;
@@ -75,7 +81,8 @@ void main(){
     float taper=pow(1.-a,1.4)*smoothstep(.0,.08,a);
     vec3 silk=mix(accent(),pearl,smoothstep(.49,.98,b));
     size=.65+1.21*pow(d,5.)+1.05*shimmer;
-    ink=silk*(.106+.40*shimmer+.43*pow(d,7.))*taper*(.74+energy+mid*.64)*(1.-smoothstep(.03,.63,farewell));
+    p.y+=spread*spread*(.12+.26*k);
+    ink=silk*(.106+.40*shimmer+.43*pow(d,7.))*taper*(.74+energy+mid*.64)*(1.-smoothstep(.04,.61,spread));
   }else if(layer==2){
     // 星空绕远处的天极转动，近处的星屑有独立的视差。
     p=vec2((a-.5)*(ar+1.55),b*2.17-.19);

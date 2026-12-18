@@ -181,6 +181,24 @@ function cuts({hit,parts,power,duration}){
   return at
 }
 
+// 记录交接两侧的两个重音。鼓声稀疏时保留乐句的呼吸，避免把细碎高频当成连续快拍。
+function accents({parts,hit,power},at,side){
+  const local=parts[Math.max(0,Math.min(parts.length-1,Math.floor(at+side*1.2)))]
+  const beat=local.pulse>.31&&local.bpm>0?60/local.bpm:.63
+  const span=Math.max(.54,Math.min(.81,beat<.47?beat*2:beat))
+  return [1,2].map(n=>{
+    const target=at+side*span*n
+    const width=span*.31
+    let time=target,score=.12
+    for(let i=Math.max(1,Math.ceil((target-width)/step));i<hit.length&&i*step<target+width;i++){
+      const rise=Math.max(0,power[i]-power[i-1])
+      const strength=hit[i]+rise*.26-.18*Math.abs(i*step-target)/width
+      if(strength>score){time=i*step;score=strength}
+    }
+    return Math.abs(time-at)
+  })
+}
+
 export function arrange(input){
   const {duration,parts}=input
   const marks=cuts(input),fit=passages(parts)
@@ -234,10 +252,12 @@ export function arrange(input){
     best=best.prev
   }
   let cursor=0
-  for(const segment of plan){
+  for(const [i,segment] of plan.entries()){
     const length=segment.end-segment.start
     segment.offset=segment.id===2?cursor:0
     if(segment.id===2)cursor+=length
+    if(i>0)segment.entry=accents(input,segment.start,1)
+    if(i<plan.length-1)segment.exit=accents(input,segment.end,-1)
   }
   return plan
 }

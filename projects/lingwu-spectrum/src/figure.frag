@@ -1,6 +1,7 @@
 in vec2 tex;
 out vec4 outColor;
 void main(){
+  if(spread>.59)discard;
   vec2 p=world(tex),q=inFrame(p);
   if(any(lessThan(q,vec2(0)))||any(greaterThan(q,vec2(1))))discard;
   vec2 f=sampleAt(q);
@@ -20,6 +21,12 @@ void main(){
   vec3 contour=mix(dye,pearl,.36)*((.32*stitch+.217*hem)*(.88+.12*detail)+.49*detail*fold);
   vec3 cloth=dye*f.x*(.014+(.07+.057*f.y)*f.y+detail*.036*brocade+.036*energy);
   float fray=smoothstep(.0,.012,min(min(q.x,q.y),min(1.-q.x,1.-q.y)));
-  float finalLight=1.-smoothstep(.06,.49,1.24*farewell+.09*scatter);
-  outColor=vec4((contour*(.73+scatter*.48)+cloth)*fray*(1.+.22*energy+.09*kick)*finalLight,1.);
+  float fade=1.,rim=0.;
+  if(spread>0.){
+    float wave=spread-.275*rippleFront(p)-.055*scatter;
+    fade=1.-smoothstep(.032,.25,wave);
+    rim=bell(18.*(wave-.121))*f.x*motion;
+  }
+  outColor=vec4(((contour*(.73+scatter*.48)+cloth)*(1.+.22*energy+.09*kick)
+                +rim*mix(dye,pearl,.52)*(.09+.32*scatter))*fray*fade,1.);
 }

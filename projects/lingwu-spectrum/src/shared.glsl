@@ -5,7 +5,8 @@ uniform vec3 paletteWeights;
 uniform vec2 centers[3];
 uniform vec4 stage,tune,crop;
 uniform int mode;
-uniform float bins[64],surge,farewell;
+uniform float bins[64],surge,flight,motion;
+#define spread abs(flight)
 #define tm stage.x
 #define phase stage.y
 #define ar stage.z
@@ -46,6 +47,11 @@ vec2 palace(vec2 uv){
 }
 vec2 atPoint(vec2 uv){return (uv-crop.xy)*vec2(crop.w,-1.)*crop.z+vec2(0,foot);}
 vec2 inFrame(vec2 p){return (p-vec2(0,foot))/vec2(crop.w,-1.)/crop.z+crop.xy;}
+// 同一个波前扫过衣纹和粒子。裙摆先上扬，回聚时袖尖比衣摆更早显形。
+float rippleFront(vec2 p){
+  float curl=sin(17.*p.x+7.*p.y+phase*.52)+.45*sin(31.*p.y-13.*p.x+phase);
+  return sat(.84*(p.y-foot)+.17+.105*curl-.31*abs(p.x));
+}
 float fabric(vec2 uv){
   float low=mix(neck.x,neck.y,smoothstep(.26,.40,uv.x));
   low=mix(low,neck.z,smoothstep(.60,.74,uv.x));

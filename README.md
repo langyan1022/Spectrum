@@ -132,10 +132,10 @@
 
 <p align="center">
   <a href="https://langyan1022.github.io/Spectrum/#lingwu/auto">
-    <picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/covers/lingwu.jpg"><img width="640" src="./previews/gallery/lingwu.webp" alt="白狐在星河下展袖，三位舞者踏水而来，扇舞接续旋律"></picture><br>
+    <picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/covers/lingwu.jpg"><img width="640" src="./previews/gallery/lingwu.webp" alt="白狐展袖，星光汇成扇舞，再分作金、青、紫三位舞者"></picture><br>
     <strong>▶ 流光三叠 · 随乐</strong>
   </a><br>
-  <sub>拖入一首歌，舞者随乐句交替。按回车，花瓣在水面上荡开涟漪。</sub><br>
+  <sub>水袖散作漫天星光，随下一段旋律凝成新的舞姿。拖入自己的音乐，三支舞会跟着乐句交替。</sub><br>
   <a href="https://langyan1022.github.io/Spectrum/#lingwu/fox">白狐引</a>　·　<a href="https://langyan1022.github.io/Spectrum/#lingwu/trio">三姝行</a>　·　<a href="https://langyan1022.github.io/Spectrum/#lingwu/fan">紫罗扇</a>
 </p>
 

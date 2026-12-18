@@ -11,13 +11,17 @@ void main(){
     vec2 q=abs(p);
     lum=.98*exp(-r*14.)+.48*exp(-min(q.x,q.y)*24.)*(1.-sqrt(r))+.18*exp(-r*2.2);
   }
-  if(type>=2){
+  if(type==4){
+    p=spin(art.x)*p;
+    p.y*=art.y;
+    lum=exp(-dot(p,p)*3.7);
+  }else if(type>=2){
     p=spin(art.x)*p;
     p.y/=art.y;
     float a=atan(p.y,p.x);
     if(type==2){
-      float spread=.56+.20*cos(a*5.)-.07*cos(a*10.);
-      lum=1.-smoothstep(spread-.18,spread+.17,length(p));
+      float petal=.56+.20*cos(a*5.)-.07*cos(a*10.);
+      lum=1.-smoothstep(petal-.18,petal+.17,length(p));
       lum+=bell(length(p)*6.)*1.13;
     }else{
       p.y+=.16*(p.x*p.x-.5);

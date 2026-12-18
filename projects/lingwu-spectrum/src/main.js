@@ -1,6 +1,7 @@
 import {createStage} from './stage.js'
 import {createMeter} from '../../../src/analyser.js'
 import {analyzeSong,choreography} from './arrangement.js'
+import {originalExit} from './passage.js'
 import {clips,keys,colors,createDeck,refreshFrame} from './decks.js'
 import palace from './palace.png'
 import theme from '../media/theme.m4a?url'
@@ -415,7 +416,8 @@ function render(t){
     refreshFrame(current,t)
     if(t-preview>80){update();preview=t}
   }
-  stage.draw(current,index,meter.signal,dt,transition)
+  const flight=automatic?transition:originalExit(current.clip,video.currentTime,!single)
+  stage.draw(current,index,meter.signal,dt,flight)
   requestAnimationFrame(render)
 }
 async function init(){
