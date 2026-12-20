@@ -2,7 +2,7 @@ const rnd=Math.random
 export function weather(){
   const falling=new Float32Array(108*4),rings=new Float32Array(12*4),streak=new Float32Array(4*4)
   const petals=[]
-  let pulse=0,head=0,star=0,clock=0,lastWave=-2,lastStar=-1,nextStar=4,span=0,horizon=.27,first=true
+  let pulse=0,head=0,star=0,clock=0,lastStar=-1,nextStar=4,span=0,horizon=.27,first=true
   function clear(){
     rings.fill(0)
     streak.fill(0)
@@ -40,11 +40,6 @@ export function weather(){
     for(let i=0;i<12;i++)rings[4*i+2]+=dt
     for(let i=0;i<4;i++)streak[4*i+2]+=dt
     const strength=music.kick+.2*music.bass
-    if((strength>.46&&clock-lastWave>.29)||clock-lastWave>2.7){
-      const x=(rnd()-.5)*(.17+.38*group)
-      ripple(x,foot,.41+.65*strength)
-      lastWave=clock
-    }
     if(clock-lastStar>nextStar||(music.attack&&strength>.75&&clock-lastStar>1.65)){
       meteor(span*(rnd()*.66-.17),.79+.23*rnd(),.63+strength)
       if(strength>.68)meteor(span*(rnd()*.6-.17),.93,.63)

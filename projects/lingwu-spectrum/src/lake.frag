@@ -1,7 +1,7 @@
 in vec2 tex;
 uniform vec4 rings[12];
 uniform vec4 streak[4];
-uniform vec2 feet[3];
+uniform vec3 contacts[6];
 out vec4 outColor;
 
 float noise(vec2 p){return texture(grain,p/256.).r;}
@@ -92,17 +92,17 @@ vec3 water(vec2 p,vec2 uv){
   reflected*=.78+warmth*(.33*sin(tm*1.7+uv.x*35.)+.46*bass+.57*kick);
   vec3 col=palette(reflected)+.36*lanterns(back*vec2(1,-1)+vec2(0.,1.46))*(.6+wave.w);
   float surface=foot;
-  if(mode==1){
-    for(int j=0;j<3;j++){
-      vec2 at=atPoint(feet[j]);
+  for(int j=0;j<6;j++){
+      if(mode!=1&&j>=2)break;
+      if(contacts[j].z<.001)continue;
+      vec2 at=atPoint(contacts[j].xy);
       at.y=clamp(at.y,foot-.016,horizon-.014);
       vec2 drift=(p-at)*vec2(1.,8.3);
       float len=length(drift);
-      vec3 tint=hue(feet[j],.4);
-      float visible=1.-smoothstep(.08,.57,spread);
-      col+=tint*(.085*bell(len*6.5)+.095*bell((len-.09-.016*sin(tm*2.))*95.))*(.63+mid)*visible;
-      if(j!=1)surface=mix(surface,at.y,visible*(1.-smoothstep(.052,.159,abs(p.x-at.x))));
-    }
+      vec3 tint=hue(contacts[j].xy,.4);
+      float visible=(1.-smoothstep(.08,.57,spread))*contacts[j].z;
+      col+=tint*(.13*bell(len*11.)+.085*bell((len-.054-.012*sin(tm*2.))*103.))*(.63+mid)*visible;
+      surface+= (at.y-foot)*visible*(1.-smoothstep(.052,.155,abs(p.x-at.x)));
   }
   float fade=max(0.,surface-p.y);
   vec2 mirror=screenUV(vec2(p.x,2.*surface-p.y)+movement*vec2(2.8,3.8));

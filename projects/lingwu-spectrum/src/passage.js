@@ -14,21 +14,14 @@ export function passageAt(elapsed,length,entry,exit){
 }
 
 const closing=[.54,1.24]
-export function originalExit(clip,position,continuous){
-  const length=clip.count/clip.fps
-  if(clip.performance<clip.count){
-    const tail=(clip.count-clip.performance)/clip.fps
-    return passageAt(position,length,null,[tail*.48,tail])
-  }
-  return continuous?passageAt(position,length,null,closing):0
+export function originalExit(length,position){
+  return Number.isFinite(length)&&length>3?passageAt(position,length,null,closing):0
 }
 
 // 手动换舞没有预告。保留最后的姿态，等粒子飞离后再转向正在播放的新舞步。
 export function createPassage(){
   let amount=0,leaving=false,joining=false
   function step(changed,cue,audio,dt){
-    // 尚未解码出下一支舞的首帧，星河继续流动，上一支舞不再显形。
-    if(cue==null)cue=amount<-.78?-1:amount
     if(changed){
       if(audio.paused){
         leaving=joining=false
@@ -42,7 +35,7 @@ export function createPassage(){
       }
     }else if(audio.paused&&(leaving||joining))return amount
     else if(!leaving&&!joining&&amount<-.9&&cue===0){
-      // 原声单舞循环时，同一份扇舞素材从片尾回到第一帧。
+      // 原声单舞循环时，下一遍由光点重新聚成。
       joining=true
       amount=1
     }

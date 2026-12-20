@@ -31,28 +31,25 @@ export function analyzeSong(file){
   }}
 }
 
-const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n))
-export function choreography(plan,clips){
-  const fan=clips[2],duration=plan.at(-1).end
-  const fanLength=fan.performance/fan.fps
-  const travel=plan.reduce((s,p)=>s+(p.id===2?p.end-p.start:0),0)
-  let cycles=0,previous=0
-  function locate(t,jump=false){
-    if(!jump&&t<duration*.15&&previous>duration*.85)cycles++
-    previous=t
+export const keys=['fox','trio','fan']
+export const colors=['#ff997d','#7debe4','#d0a0ff']
+
+export function choreography(plan){
+  const duration=plan.at(-1).end
+  function locate(t){
     const number=Math.max(0,plan.findLastIndex(p=>p.start<=t))
-    const part=plan[number],clip=clips[part.id],length=part.end-part.start
-    const elapsed=clamp(t-part.start,0,length)
-    const rate=part.id===2||length<13.3?1:clip.count/clip.fps/length
-    const cursor=part.id===2?(cycles*travel+part.offset+elapsed)%fanLength:
-      Math.min((clip.count-1)/clip.fps,elapsed*rate)
-    let transition=passageAt(elapsed,length,part.entry,part.exit)
-    // 超长乐段跨过扇舞末帧时，在循环的接缝处完成一次短暂聚散。
-    if(!transition&&part.id===2){
-      if(fanLength-cursor<.72&&length-elapsed>fanLength-cursor)transition=(fanLength-cursor)/.72-1
-      if(cursor<.72&&elapsed>cursor)transition=1-cursor/.72
-    }
-    return {part,number,rate,cursor,transition}
+    const part=plan[number],length=part.end-part.start
+    const elapsed=Math.max(0,Math.min(t-part.start,length))
+    const transition=passageAt(elapsed,length,part.entry,part.exit)
+    // 用相邻鼓点的时间直接求拍位，拖动进度条后也能立刻复现同一姿态。
+    const {beats,first}=part
+    const i=Math.max(0,Math.min(beats.length-2,beats.findLastIndex(v=>v<=t)))
+    // 在鼓点上保持精确的拍号，拍点两侧共享速度，避免腕尖和脚尖瞬间调速。
+    const span=beats[i+1]-beats[i],u=(t-beats[i])/span
+    const before=i?beats[i]-beats[i-1]:span
+    const after=i+2<beats.length?beats[i+2]-beats[i+1]:span
+    const beat=first+i+u+u*(1-u)*((1-u)*(span-before)/(span+before)+u*(after-span)/(after+span))
+    return {part,number,beat,transition}
   }
   return {plan,duration,locate}
 }

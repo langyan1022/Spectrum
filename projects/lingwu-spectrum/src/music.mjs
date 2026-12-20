@@ -199,6 +199,30 @@ function accents({parts,hit,power},at,side){
   })
 }
 
+// 追踪实际起音，限制每拍最多修正 14%，给连贯的步法留下惯性。
+function beatGrid({parts,hit},segment){
+  const beats=[segment.start]
+  const natural=[.59,.51,.69][segment.id]
+  let period=natural
+  while(beats.at(-1)<segment.end||beats.length<2){
+    const t=beats.at(-1)
+    const p=parts[Math.min(parts.length-1,Math.floor(t))]
+    let measured=p.bpm?60/p.bpm:natural
+    if(measured<natural*.69)measured*=2
+    if(measured>natural*1.45)measured*=.5
+    const target=natural+(measured-natural)*limit((p.pulse-.16)*2.6)
+    period+=.23*(target-period)
+    const next=t+period,window=.14*period
+    let at=next,strongest=.13
+    for(let i=Math.ceil((next-window)/step);i<hit.length&&i*step<next+window;i++){
+      const strength=hit[i]-.21*Math.abs(i*step-next)/window
+      if(strength>strongest){at=i*step;strongest=strength}
+    }
+    beats.push(at)
+  }
+  return beats
+}
+
 export function arrange(input){
   const {duration,parts}=input
   const marks=cuts(input),fit=passages(parts)
@@ -251,11 +275,11 @@ export function arrange(input){
     else plan.unshift({id,start:marks[start].time,end:marks[end].time})
     best=best.prev
   }
-  let cursor=0
+  let first=0
   for(const [i,segment] of plan.entries()){
-    const length=segment.end-segment.start
-    segment.offset=segment.id===2?cursor:0
-    if(segment.id===2)cursor+=length
+    segment.first=first
+    const beats=segment.beats=beatGrid(input,segment)
+    first+=beats.length-1-(beats.at(-1)-segment.end)/(beats.at(-1)-beats.at(-2))
     if(i>0)segment.entry=accents(input,segment.start,1)
     if(i<plan.length-1)segment.exit=accents(input,segment.end,-1)
   }

@@ -1,23 +1,24 @@
 import {createStage} from './stage.js'
+import {loadMotions} from './streamers.js'
 import {createMeter} from '../../../src/analyser.js'
-import {analyzeSong,choreography} from './arrangement.js'
+import {analyzeSong,choreography,keys,colors} from './arrangement.js'
 import {originalExit} from './passage.js'
-import {clips,keys,colors,createDeck,refreshFrame} from './decks.js'
 import palace from './palace.png'
 import theme from '../media/theme.m4a?url'
-const files=import.meta.glob('../media/{fox,trio,fan}.mp4',{eager:true,query:'?url',import:'default'})
+const files=import.meta.glob('../media/{fox,trio}.m4a',{eager:true,query:'?url',import:'default'})
 
 const $=selector=>document.querySelector(selector)
 const canvas=$('canvas'),seek=$('#seek'),volume=$('#volume'),notice=$('output')
 const buttons=[...document.querySelectorAll('nav button[data-id]')]
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 const range=input=>input.style.setProperty('--pos',(input.valueAsNumber/Number(input.max)*100)+'%')
-const meter=createMeter(),decks=new Map()
+const meter=createMeter(),audio=new Audio()
 const names=buttons.map(b=>b.lastChild.textContent)
 let automatic=false,imported=false,routine,analysisJob,partIndex=-1,transition=0
-let themeFile,themePlan,sourceId=0
-let index=-1,current,stage,audio,context,output,analysis,original,customSource
-let single=false,muted=false,manual=false,hideTimer,messageTimer,revision=0,shouldPlay=false
+let themeFile,sourceId=0,objectURL
+const plans=new Map()
+let index=-1,stage,context,output
+let single=false,muted=false,manual=false,hideTimer,messageTimer,shouldPlay=false
 let last=performance.now(),preview=0
 function message(text,ms=2600){
   clearTimeout(messageTimer)
@@ -60,23 +61,12 @@ function connect(){
   if(!context){
     context=new AudioContext()
     output=context.createGain()
-    analysis=context.createGain()
-    original=context.createGain()
-    original.connect(analysis)
+    const analysis=context.createMediaElementSource(audio)
     analysis.connect(output).connect(context.destination)
     meter.attach(context,analysis)
     volumeChange()
   }
   if(context.state==='suspended')context.resume()
-  if(!current.source){
-    current.source=context.createMediaElementSource(current.video)
-    current.source.connect(original)
-  }
-  if(audio&&!customSource){
-    customSource=context.createMediaElementSource(audio)
-    customSource.connect(analysis)
-  }
-  original.gain.value=audio?0:1
 }
 function fail(error){
   if(error.name==='AbortError')return
@@ -85,25 +75,15 @@ function fail(error){
   pause()
 }
 function play(){
-  if(!current)return
+  if(index<0)return
   connect()
   shouldPlay=true
-  if(!automatic||routine){
-    current.video.play().catch(fail)
-    if(audio)playMusic()
-  }
+  if(routine)audio.play().catch(fail)
   syncControls()
-}
-function playMusic(){
-  const selected=audio
-  selected.play().catch(error=>{
-    if(audio===selected&&error.name!=='AbortError')restore(error)
-  })
 }
 function pause(){
   shouldPlay=false
-  current?.video.pause()
-  audio?.pause()
+  audio.pause()
   syncControls()
 }
 function releaseSong(){
@@ -111,14 +91,10 @@ function releaseSong(){
   analysisJob?.cancel()
   analysisJob=null
   routine=null
-  if(audio){
-    audio.pause()
-    customSource?.disconnect()
-    URL.revokeObjectURL(audio.src)
-  }
-  audio=customSource=null
+  audio.pause()
+  if(objectURL)URL.revokeObjectURL(objectURL)
+  objectURL=null
   imported=false
-  if(original)original.gain.value=1
   meter.reset()
 }
 function showSource(file){
@@ -130,59 +106,50 @@ function showSource(file){
 }
 function restore(error){
   const resume=shouldPlay
-  if(automatic&&imported&&!error){
-    openSong(themeFile,false,resume)
-    return
-  }
-  releaseSong()
-  automatic=false
-  current.video.playbackRate=1
-  showSource()
-  if(error){
-    pause()
-    message('无法读取这首音乐，已恢复原声')
-  }
-  showMode()
-  highlight()
-  update()
-  if(!error&&resume)play()
+  if(!imported)return fail(error||Error('配乐读取失败'))
+  if(automatic)openSong(themeFile,false,resume&&!error)
+  else openSong(files['../media/'+keys[index]+'.m4a']||themeFile,false,resume&&!error,index)
+  if(error)message('无法读取这首音乐，已恢复原声')
 }
 function changeSound(file){
-  if(!file||!current)return
+  if(!file||index<0)return
   if(!file.type.startsWith('audio/')&&!['m4a','mp3','wav','flac','ogg','aac'].includes(file.name.split('.').pop().toLowerCase())){
     message('请拖入音乐文件')
     return
   }
   openSong(file,true,true)
 }
-async function openSong(file,local,start){
+async function openSong(file,local,start,solo=-1){
   pause()
   releaseSong()
   const token=sourceId
-  automatic=true
+  automatic=solo<0
   imported=local
-  single=false
-  audio=new Audio(URL.createObjectURL(file))
-  audio.loop=true
+  if(automatic)single=false
+  if(typeof file==='string')audio.src=file
+  else audio.src=objectURL=URL.createObjectURL(file)
+  audio.loop=automatic
   audio.preload='auto'
   showSource(file)
   showMode()
+  highlight()
   message('正在聆听旋律…',0)
   if(start)play()
   try{
-    let plan=local?null:themePlan
+    let plan=plans.get(file)
     if(!plan){
-      analysisJob=analyzeSong(file)
+      const source=typeof file==='string'?await fetch(file):file
+      if(token!==sourceId)return
+      analysisJob=analyzeSong(source)
       plan=await analysisJob.result
       if(token!==sourceId)return
       analysisJob=null
-      if(!local)themePlan=plan
+      if(!local)plans.set(file,plan)
     }
-    routine=choreography(plan,clips)
+    routine=choreography(plan)
     message('')
-    if(!automatic)return
     showMode()
-    syncDance(true)
+    syncDance()
     update()
     if(shouldPlay)play()
   }catch(error){
@@ -192,44 +159,33 @@ async function openSong(file,local,start){
     }
   }
 }
-function deck(id){
-  if(decks.has(id))return decks.get(id)
-  const item=createDeck(id,files['../media/'+id+'.mp4']),{video}=item
-  video.onloadeddata=()=>{
-    if(item===current)update()
-    item.dirty=true
-  }
-  video.onended=()=>{
-    if(current!==item||!shouldPlay||automatic)return
-    select(single?index:index+1,true,true)
-  }
-  video.onerror=()=>{if(item===current)fail(Error('舞姿文件读取失败，请使用支持 H.264 的 Chrome 或 Edge。'))}
-  decks.set(id,item)
-  return item
+audio.onloadeddata=()=>update()
+audio.onended=()=>{
+  if(shouldPlay&&!automatic)select(single?index:index+1,true,true)
 }
+audio.onerror=()=>restore(Error('无法播放这首配乐'))
 function update(){
-  const master=audio||current.video
-  const total=Number.isFinite(master.duration)?master.duration:routine?.duration||current.clip.count/current.clip.fps
+  const total=Number.isFinite(audio.duration)?audio.duration:routine?.duration||1
   seek.max=total
-  seek.value=master.currentTime
+  seek.value=audio.currentTime
   range(seek)
   $('#length').textContent=clock(total)
-  $('#at').textContent=clock(master.currentTime)
-  seek.setAttribute('aria-valuetext',clock(master.currentTime)+' / '+clock(total)+' · '+names[index])
+  $('#at').textContent=clock(audio.currentTime)
+  seek.setAttribute('aria-valuetext',clock(audio.currentTime)+' / '+clock(total)+' · '+names[index])
 }
 function showMode(){
   transition=0
   partIndex=-1
   $('#auto').setAttribute('aria-pressed',String(automatic))
-  const label=automatic?'原舞连播':single?'单舞循环':'三舞连播'
+  const label=automatic?'原声连播':single?'单舞循环':'三舞连播'
   $('#mode span').textContent=label
   $('#mode').setAttribute('aria-pressed',String(!automatic&&single))
-  $('#mode').title=automatic?'切换到原舞连播 · L':'切换播放方式 · L'
+  $('#mode').title=automatic?'切换到原声连播 · L':'切换播放方式 · L'
   $('#mode').setAttribute('aria-label',$('#mode').title)
   $('#back').title=automatic?'上一乐段 · ←':'上一支舞 · ←'
   $('#ahead').title=automatic?'下一乐段 · →':'下一支舞 · →'
   for(const id of ['#back','#ahead'])$(id).setAttribute('aria-label',$(id).title)
-  seek.setAttribute('aria-label',audio?'音乐进度':'舞蹈进度')
+  seek.setAttribute('aria-label','音乐进度')
   $('#phrases').replaceChildren()
   if(automatic&&routine){
     for(const part of routine.plan){
@@ -242,62 +198,37 @@ function showMode(){
 }
 function highlight(){
   buttons.forEach((button,i)=>button.setAttribute('aria-current',String(i===index)))
-  const hash=automatic?'auto':'solo/'+current.id
+  const hash=automatic?'auto':'solo/'+keys[index]
   if(location.hash!=='#'+hash)history.replaceState(null,'','#'+hash)
   document.title=names[index]+' · '+(automatic?'随乐 · ':'')+'流光三叠'
 }
-function prepareNext(){
-  const stamp=++revision
-  setTimeout(()=>{
-    if(stamp!==revision||single)return
-    if(automatic&&routine){
-      const next=routine.plan[(partIndex+1)%routine.plan.length]
-      deck(keys[next.id])
-    }else deck(keys[(index+1)%keys.length])
-  },750)
-}
-function syncDance(jump=false){
-  if(!routine||!automatic)return
-  const {part,number,cursor,rate,transition:fade}=routine.locate(audio.currentTime,jump)
-  const entering=number!==partIndex
+function syncDance(){
+  if(!routine)return 0
+  const {part,number,beat,transition:fade}=routine.locate(audio.currentTime)
+  if(!automatic)return beat
   transition=fade
-  if(entering){
-    const next=deck(keys[part.id])
-    if(current!==next)current.video.pause()
-    current=next
+  if(number!==partIndex){
     index=part.id
     partIndex=number
-    if(context)connect()
     highlight()
     $('#phrases').childNodes.forEach((el,k)=>el.classList.toggle('active',k===number))
-    prepareNext()
   }
-  const {video,clip}=current
-  const seekTo=Math.max(0,Math.min(cursor,(clip.count-1)/clip.fps))
-  if(entering||jump||(!video.seeking&&Math.abs(video.currentTime-seekTo)>.165)){
-    if(Math.abs(video.currentTime-seekTo)>.012)video.currentTime=seekTo
-    current.frame=Math.floor(seekTo*clip.fps)
-    current.dirty=true
-  }
-  if(video.playbackRate!==rate)video.playbackRate=rate
-  if(shouldPlay&&!audio.paused&&audio.readyState>=2){
-    if(video.paused&&!video.ended)video.play().catch(fail)
-  }else if(!video.paused)video.pause()
+  return beat
 }
 function automaticMode(){
   if(automatic){shouldPlay?pause():play();return}
-  if(!audio){openSong(themeFile,false,true);return}
+  if(!imported){openSong(themeFile,false,true);return}
   single=false
   automatic=true
+  audio.loop=true
   showMode()
-  syncDance(true)
+  syncDance()
   play()
 }
 function manualDance(n){
   if(automatic){
     automatic=false
     single=true
-    if(!imported){releaseSong();showSource()}
     showMode()
     select(n,true,true)
   }else select(n)
@@ -313,30 +244,18 @@ function step(by){
 function select(n,start=true,restart=false){
   n=(n+keys.length)%keys.length
   if(index===n&&!restart)return shouldPlay?pause():play()
-  const next=deck(keys[n])
-  current?.video.pause()
   index=n
-  current=next
-  current.video.playbackRate=1
-  if(current.video.currentTime!==0)current.video.currentTime=0
-  current.dirty=true
-  current.frame=0
-  message('')
-  highlight()
-  update()
-  meter.reset()
-  if(start)play()
-  else syncControls()
-  if(!single&&start)prepareNext()
+  if(imported){
+    audio.loop=single
+    if(audio.ended)audio.currentTime=0
+    highlight()
+    if(start)play()
+  }else openSong(files['../media/'+keys[n]+'.m4a']||themeFile,false,start,n)
 }
 function jump(t){
-  const video=current.video
   const target=Math.max(0,Math.min(t,Number(seek.max)))
-  if(audio){
-    audio.currentTime=target
-    if(automatic)syncDance(true)
-    else video.currentTime=target%(current.clip.count/current.clip.fps)
-  }else video.currentTime=target
+  audio.currentTime=target
+  syncDance()
   stage.reset()
   meter.reset()
   update()
@@ -351,6 +270,7 @@ function loopMode(){
     select(0,true,true)
   }else{
     single=!single
+    if(imported)audio.loop=single
     showMode()
   }
   message(single?'单舞循环':'三舞连播',1300)
@@ -409,29 +329,28 @@ function controls(){
 function render(t){
   const dt=Math.min(.06,Math.max(0,(t-last)*.001))
   last=t
-  syncDance()
-  const {video}=current
-  meter.scan(dt,audio||video,{})
-  if(video.readyState>=2&&!video.seeking){
-    refreshFrame(current,t)
-    if(t-preview>80){update();preview=t}
-  }
-  const flight=automatic?transition:originalExit(current.clip,video.currentTime,!single)
-  stage.draw(current,index,meter.signal,dt,flight)
+  const beat=syncDance()
+  meter.scan(dt,audio,{})
+  if(t-preview>80){update();preview=t}
+  const flight=automatic?transition:originalExit(audio.duration,audio.currentTime)
+  const original=!imported&&(index===2||(!automatic&&!!files['../media/'+keys[index]+'.m4a']))
+  const cue={beat,time:audio.currentTime,duration:routine?.duration||0,original,
+    part:automatic?routine?.plan[partIndex]:null}
+  if(routine||!shouldPlay)stage.draw(index,cue,meter.signal,dt,flight)
   requestAnimationFrame(render)
 }
 async function init(){
   const image=new Image()
   image.src=palace
   const music=fetch(theme).then(r=>r.blob())
-  await image.decode()
-  themeFile=await music
-  stage=createStage(canvas,image)
+  const [clips,score]=await Promise.all([loadMotions(),music,image.decode()])
+  themeFile=score
+  stage=createStage(canvas,image,clips)
   controls()
   const solo=keys.findIndex(id=>location.hash==='#solo/'+id)
   single=solo>=0
-  select(Math.max(0,solo),false)
-  if(single)showMode()
+  index=Math.max(0,solo)
+  if(single)select(index,false,true)
   else openSong(themeFile,false,false)
   volumeChange()
   requestAnimationFrame(render)

@@ -21,8 +21,9 @@ void main(){
   gl_PointSize=1.;
   ink=vec3(0.);
   if(layer==0){
-    // 舞者由逐帧的衣纹、光流和轮廓共同驱动。沿运动反方向留下短促的星尘。
-    vec2 q=vec2(mode==1?a:crop.x+(a-.5)*.786,mode==1?.216+.784*b:b);
+    // 独舞时把更多的采样点分给人物，保留一圈稀疏采样覆盖水袖和发带。
+    vec2 q=vec2(a,b);
+    if(random(id+83.)<.77)q=(q-vec2(.5,.46))*vec2(mode==1?.93:.68,.92)+vec2(.5,.46);
     q+=.0018*vec2(cos(phase*1.25+d*TAU+q.y*34.),sin(phase*1.5+c*TAU+q.x*34.));
     vec2 f=spread>.9||idx>=people?vec2(0.):sampleAt(q);
     bool onBody=f.x>=.085;
@@ -40,13 +41,16 @@ void main(){
       float detail=fabric(q);
       float fold=sat(length(vec2(dx.y,dy.y))*3.6)*detail;
       float energy=band(1.-b);
-      float lit=.18+.51*f.y+(.79+.09*detail)*edge+.68*fold;
+      float lit=.24+.55*f.y+.084*(1.-detail)+(.74+.09*detail)*edge+.55*fold;
       float r=fract(c+phase*(.17+.12*d));
       float flash=pow(.5+.5*sin(d*256.+tm*(2.+e*7.)),9.);
-      v=velocity(q);
+      vec2 surface=atPoint(q);
+      vec2 dl=surface-trail[0].xy,dr=surface-trail[0].zw;
+      vec4 past=threadAt(.18);
+      v=.19*((trail[0].xy-past.xy)*exp(-dot(dl,dl)*46.)+(trail[0].zw-past.zw)*exp(-dot(dr,dr)*46.));
       float speed=sat(length(v)*37.);
       float drift=pow(r,5.)*(.055*edge+.004+.016*energy+.034*surge);
-      p=atPoint(q);
+      p=surface;
       float z=(d-.5)*(.035+.075*f.y)+.04*f.y;
       p+=z*look*vec2(.38,-.25);
       p+=vec2(sin(q.y*21.+phase*1.3+k*TAU),cos(q.x*28.+k*TAU-phase*.7)+.65)*drift;

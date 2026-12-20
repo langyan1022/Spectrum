@@ -1,11 +1,5 @@
 /media/*
-!/media/*.json
 !/media/theme.m4a
-!/media/stage/
-/media/stage/*
-!/media/stage/fox.mp4
-!/media/stage/trio.mp4
-!/media/stage/fan.mp4
 /流光三叠.html
 /previews/
 /src/.vite/

@@ -1,6 +1,5 @@
 uniform sampler2D dance,sky,grain,light;
 uniform vec2 res,dims,look;
-uniform vec3 neck;
 uniform vec3 paletteWeights;
 uniform vec2 centers[3];
 uniform vec4 stage,tune,crop;
@@ -53,26 +52,14 @@ float rippleFront(vec2 p){
   return sat(.84*(p.y-foot)+.17+.105*curl-.31*abs(p.x));
 }
 float fabric(vec2 uv){
-  float low=mix(neck.x,neck.y,smoothstep(.26,.40,uv.x));
-  low=mix(low,neck.z,smoothstep(.60,.74,uv.x));
   vec2 ratio=vec2(crop.w,1.);
   float d=length((uv-centers[0])*ratio);
   if(mode==1)for(int i=1;i<3;i++)d=min(d,length((uv-centers[i])*ratio));
-  float size=mode==1?.090:.112;
-  float edge=smoothstep(size,size+.066,d);
-  return edge*(.83+.17*smoothstep(low-.04,low+.12,uv.y));
+  return smoothstep(.036,.069,d);
 }
 vec2 sampleAt(vec2 uv){
-  vec2 p=clamp(uv,1./dims,1.-1./dims)*vec2(.5,.8);
-  float a=textureLod(dance,p,0.).x;
-  float veil=fabric(uv);
-  float silk=textureLod(dance,p+vec2(.5,0),0.).x;
-  return vec2(mix(smoothstep(.14,.83,a),a,veil),mix(.395*a,silk,veil));
-}
-vec2 velocity(vec2 uv){
-  vec2 p=vec2(0,.8)+clamp(uv,3./dims,1.-3./dims)*vec2(.125,.2);
-  vec2 v=vec2(textureLod(dance,p,0.).x,textureLod(dance,p+vec2(.125,0),0.).x)-.502;
-  return v*vec2(1,-1)*102.*crop.z/dims.y;
+  vec4 cloth=textureLod(dance,uv,0.);
+  return vec2(cloth.a,mix(.345,cloth.r,fabric(uv))*cloth.a);
 }
 vec3 accent(){
   return paletteWeights.x*vec3(1.,.22,.174)+paletteWeights.y*vec3(.11,.91,1.)+paletteWeights.z*vec3(.68,.285,1.);
@@ -84,8 +71,9 @@ vec3 hue(vec2 uv,float l){
     return mix(mix(vec3(.65,.866,1.),vec3(1.,.85,.56),l),mix(vec3(1.,.06,.125),vec3(1.,.465,.185),l),f);
   }
   if(mode==1){
-    vec3 a=mix(vec3(1.,.53,.15),vec3(.048,.957,1.),smoothstep(.26,.428,uv.x));
-    return mix(a,vec3(.714,.255,1.),smoothstep(.63,.79,uv.x))+.12*l;
+    float left=(centers[0].x+centers[1].x)*.5,right=(centers[1].x+centers[2].x)*.5;
+    vec3 a=mix(vec3(1.,.53,.15),vec3(.048,.957,1.),smoothstep(left-.041,left+.041,uv.x));
+    return mix(a,vec3(.714,.255,1.),smoothstep(right-.041,right+.041,uv.x))+.12*l;
   }
   float w=.5+.5*sin(uv.x*24.+uv.y*4.6+phase*.56);
   return mix(mix(vec3(.205,.35,1.),vec3(.85,.2,1.),w),vec3(1.,.625,.20),smoothstep(.18,.83,l+.135*(1.-t)));

@@ -119,7 +119,7 @@ node build.mjs
 
 单独构建可以运行 `node build.mjs galaxy tides player`。原项目已发布的独立 HTML 保持原样。
 
-更新「流光三叠」时运行 `node build.mjs lingwu`。舞台使用 [处理过的动作数据](./projects/lingwu-spectrum/README.md)，在线版按需加载。其余八个「新作」主题运行 `node build.mjs player`，八景的封面、场景和共用的 Three.js 会一起打包到 `assets/player.js`。
+更新「流光三叠」时运行 `node build.mjs lingwu`。舞台根据音乐拍点安排舞段，从[动作曲线](./projects/lingwu-spectrum/README.md)实时绘制舞姿和衣纹，再经 WebGL 化成星尘。其余八个「新作」主题运行 `node build.mjs player`，八景的封面、场景和共用的 Three.js 会一起打包到 `assets/player.js`。
 
 更新「奇观」时运行 `node build.mjs storm herd changan abyss dream lotus forge magma player`。这些场景共用四境天音的 Three.js 和渲染模块。第一次构建或增加独立场景文件后，请重新启动本机预览服务。
 

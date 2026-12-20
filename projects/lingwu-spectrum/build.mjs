@@ -12,9 +12,7 @@ if(process.argv.includes('--dev')){
   await server.listen()
   server.printUrls()
 }else{
-  for(const id of ['fox','trio','fan'])for(const ext of ['mp4','json']){
-    if(!existsSync(join(here,'media',id+'.'+ext)))throw Error('请先生成舞姿数据 '+id)
-  }
+  if(!existsSync(join(here,'media/theme.m4a')))throw Error('缺少舞台配乐')
   const outDir=join(here,'.review','build')
   await build({...options,plugins:[viteSingleFile()],build:{outDir,emptyOutDir:false,
     target:'es2020',reportCompressedSize:false,rollupOptions:{input:join(here,'src','流光三叠.html')}}})

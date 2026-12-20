@@ -1,6 +1,6 @@
 uniform int people,stars;
 
-// 交接点的位置只取决于粒子编号、音乐和舞台时钟。前后两个视频的裁切、人数都不会改变星河。
+// 交接点的位置只取决于粒子编号、音乐和舞台时钟，换舞时人数的变化不会打断星河。
 void crossSky(float id,float a,float b,float c,float d,float e,float k,bool onBody,vec2 velocityAtHem,vec4 hands,
               inout vec2 p,inout vec3 color,inout float size,inout int kind,inout vec3 tail){
   float side=flight<0.?-1.:1.;

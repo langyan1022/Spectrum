@@ -6,12 +6,9 @@ import finish from './lake.frag?raw'
 import crossing from './crossing.glsl?raw'
 import {weather} from './weather.js'
 import {createPassage} from './passage.js'
-import contacts from '../media/contacts.json'
-import outline from '../media/outline.json'
-import fox from '../media/fox-center.json'
-import trio from '../media/trio-center.json'
-import fan from '../media/fan-center.json'
-import feet from '../media/trio-feet.json'
+import {createPerformer} from './performer.js'
+import {createBrush} from './streamers.js'
+import {danceTime} from './motion.js'
 
 const plane='out vec2 tex;void main(){tex=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(tex*2.-1.,0.,1.);}'
 const start='#version 300 es\nprecision highp float;\nprecision highp int;\n'
@@ -37,7 +34,7 @@ function program(gl,vert,frag){
   return {p,ids}
 }
 
-export function createStage(canvas,image){
+export function createStage(canvas,image,clips){
   const gl=canvas.getContext('webgl2',{antialias:false,alpha:false,depth:false,powerPreference:'high-performance'})
   if(!gl)throw Error('请在 Chrome 或 Edge 中开启图形加速并重新打开页面。')
   const cloth=program(gl,plane,body),field=program(gl,crossing+'\n'+points,sparks),lake=program(gl,plane,finish)
@@ -51,9 +48,9 @@ export function createStage(canvas,image){
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
     return tex
   }
-  let videoTexture=texture(0),heldTexture=texture(0)
+  const dancer=texture(0),performer=createPerformer(),brush=createBrush()
   const passage=createPassage()
-  let held,lastPose,previousFlight=0
+  let pose,previousFlight=0,lastMoment,selected,lastSteps,textureWidth
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE)
   texture(1)
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image)
@@ -70,7 +67,7 @@ export function createStage(canvas,image){
   const trace=new Float32Array(28*4),env=weather(),levels=new Float32Array(64)
   const palette=new Float32Array(3)
   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
-  let elapsed=0,phase=0,aspect=1,scale=1,foot=.18,w=0,h=0,quality=1,frames=0,slow=0,now,previousFrame=-1
+  let elapsed=0,phase=0,aspect=1,scale=1,foot=.18,w=0,h=0,quality=1,frames=0,slow=0
   let x=0,y=0,aimX=0,aimY=0,zoom=1,currentZoom=1,accumulated=0
   canvas.addEventListener('pointermove',e=>{
     aimX=e.clientX/innerWidth-.5;aimY=e.clientY/innerHeight-.5
@@ -86,44 +83,30 @@ export function createStage(canvas,image){
     env.clear()
   }
   canvas.addEventListener('dblclick',restoreView)
-  function draw(item,mode,audio,dt,transition=0){
+  function draw(mode,cue,audio,dt,transition=0){
     accumulated+=dt
-    if(accumulated<1/85&&now===item&&!item.dirty)return
+    if(accumulated<1/88&&mode===selected)return
     dt=accumulated
     accumulated=0
-    // 新舞步尚未解码时，上一帧的纹理仍然有效，舞台照常绘制。
-    if(now&&now!==item&&(item.video.readyState<2||item.video.seeking)){
-      item=now
-      mode=now.mode
-      transition=null
-    }
-    const {video}=item
     const motion=reduce.matches ? .22 : 1
-    if(!now&&(video.readyState<2||video.seeking))return
-    const initial=!now,changed=!initial&&now!==item
-    if(changed&&!passage.leaving){
-      // 换用另一张纹理上传新舞步，上一帧留在 GPU 上，快速连续切换时仍从原姿态出发。
-      const old=videoTexture
-      videoTexture=heldTexture
-      heldTexture=old
-      held=lastPose
+    const initial=!pose,changed=!initial&&selected!==mode
+    selected=mode
+    const clip=clips[mode]
+    const {seconds,loop}=clip?danceTime(clip,mode,cue):{seconds:cue.beat,loop:0}
+    const flight=passage.step(changed,transition||loop,audio,dt)
+    if(!passage.leaving&&(initial||mode!==pose.style||seconds!==lastMoment)){
+      if(initial||mode!==pose.style||Math.abs(seconds-lastMoment)>.38)lastSteps=null
+      pose=clip?brush.paint(mode,clip,seconds,quality):performer.paint(mode,seconds,quality)
+      lastMoment=seconds
+      gl.activeTexture(gl.TEXTURE0)
+      gl.bindTexture(gl.TEXTURE_2D,dancer)
+      if(textureWidth!==pose.canvas.width){
+        textureWidth=pose.canvas.width
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,pose.canvas)
+      }else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,pose.canvas)
     }
-    const flight=passage.step(changed,transition,audio,dt)
-    gl.activeTexture(gl.TEXTURE0)
-    if((now!==item||item.dirty)&&video.readyState>=2&&!video.seeking){
-      gl.bindTexture(gl.TEXTURE_2D,videoTexture)
-      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,video)
-      item.dirty=false
-      item.mode=mode
-      if(now!==item)previousFrame=-1
-      now=item
-      lastPose={item,mode,n:Math.min(item.clip.count-1,Math.max(0,Math.floor(item.frame)))}
-    }
-    const pose=passage.leaving?held:lastPose
-    gl.bindTexture(gl.TEXTURE_2D,passage.leaving?heldTexture:videoTexture)
-    item=pose.item
-    mode=pose.mode
-    const {clip}=item,n=pose.n
+    mode=pose.style
+    const {crop,heads,feet,steps,hands}=pose
     const fade=initial?1:1-Math.exp(-dt*5.1)
     for(let i=0;i<3;i++)palette[i]+=((mode===i?1:0)-palette[i])*fade
     elapsed+=dt*motion
@@ -136,40 +119,32 @@ export function createStage(canvas,image){
       gl.activeTexture(gl.TEXTURE3)
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
     }
-    const cue=clip.cues[n]
     const speed=1-Math.exp(-dt*4.6)
     x+=(aimX*motion-x)*speed
     y+=(aimY*motion-y)*speed
     currentZoom+=(zoom-currentZoom)*speed
-    const fit=Math.min(1,aspect/(.753+.242*palette[1]))
+    const fit=Math.min(1,aspect/(.94+.35*palette[1]))
     const vertical=innerHeight<525 ? .914 : 1
     scale=currentZoom*fit*vertical
     foot=.188+.286*(1-fit)+.04*(1-vertical)+.018*Math.min(0,currentZoom-1)
-    const centers=[fox,trio,fan][mode][n]
+    const X=u=>(u-crop[0])*crop[3]*crop[2]*scale
+    const Y=v=>foot+(crop[1]-v)*crop[2]*scale
     for(let i=0;i<28;i++){
-      const c=clip.cues[Math.max(0,n-Math.round(i*clip.fps/38))]
+      const v=i*(hands.length-1)/27,j=Math.floor(v)
+      const a=hands[j],b=hands[Math.min(j+1,hands.length-1)]
       for(let k=0;k<4;k+=2){
-        trace[i*4+k]=(c[3+k]-c[0])*clip.aspect*c[2]*scale
-        trace[i*4+k+1]=(c[1]-c[4+k])*c[2]*scale+foot
+        trace[i*4+k]=X(a[k]+(b[k]-a[k])*(v-j))
+        trace[i*4+k+1]=Y(a[k+1]+(b[k+1]-a[k+1])*(v-j))
       }
     }
     for(let i=0;i<64;i++)levels[i]=Math.min(1,audio.levels[i]*.54+audio.bands[i]*1.2)
-    if(previousFlight>.32&&flight<=.32&&flight>=0&&!reduce.matches){
-      // 光点返回各个脚下时，水面从相同的位置泛开。
-      for(const [cx,cy] of mode===1?[0,2,4].map(i=>feet[n].slice(i,i+2)):[[cue[0],cue[1]]]){
-        env.ripple((cx-cue[0])*clip.aspect*cue[2]*scale,foot+(cue[1]-cy)*cue[2]*scale,.62+.42*audio.bass)
-      }
+    const arrival=previousFlight>.32&&flight<=.32&&flight>=0&&!reduce.matches
+    for(let j=0;j<steps.length;j++){
+      const planted=lastSteps&&steps[j]!==lastSteps[j]&&audio.playing&&Math.abs(flight)<.32
+      if(arrival||planted)env.ripple(X(feet[2*j]),Y(feet[2*j+1]),(arrival?.65:.41)+.42*audio.bass)
     }
+    lastSteps=steps
     previousFlight=flight
-    if(n>previousFrame&&n-previousFrame<clip.fps*.35&&audio.playing&&Math.abs(flight)<.32){
-      for(const [when,cx,cy,amount] of contacts[item.id]){
-        if(when<=previousFrame)continue
-        if(when>n)break
-        const point=clip.cues[when]
-        env.ripple((cx-point[0])*clip.aspect*point[2]*scale,foot+(point[1]-cy)*point[2]*scale,.29+.68*amount+.17*audio.bass)
-      }
-    }
-    previousFrame=n
     env.step(dt*motion,elapsed,aspect,foot,audio,palette[1])
     function use(program){
       gl.useProgram(program.p)
@@ -179,10 +154,9 @@ export function createStage(canvas,image){
       gl.uniform2f(u.look,x,y)
       gl.uniform4f(u.tune,audio.bass,audio.mid,audio.air,audio.kick)
       gl.uniform4f(u.stage,elapsed,phase,aspect,foot)
-      gl.uniform4f(u.crop,cue[0],cue[1],cue[2]*scale,clip.aspect)
-      gl.uniform2f(u.dims,clip.width,clip.height)
-      gl.uniform3fv(u.neck,outline[item.id][n])
-      if(u.centers)gl.uniform2fv(u.centers,centers)
+      gl.uniform4f(u.crop,crop[0],crop[1],crop[2]*scale,crop[3])
+      gl.uniform2f(u.dims,pose.canvas.width,pose.canvas.height)
+      if(u.centers)gl.uniform2fv(u.centers,heads)
       gl.uniform1i(u.mode,mode)
       gl.uniform1f(u.surge,env.surge)
       gl.uniform1f(u.flight,flight)
@@ -199,7 +173,7 @@ export function createStage(canvas,image){
     const u=use(field)
     gl.uniform4fv(u.trail,trace)
     gl.uniform4fv(u.falling,env.falling)
-    const count=mode===1?202000:162000
+    const count=mode===1?272000:230000
     const density=Math.min(1,.94*scale*scale+.06)
     const stars=Math.round(56200*quality*Math.min(1,.24+aspect*.59))
     const people=Math.round(count*quality*density)
@@ -216,7 +190,7 @@ export function createStage(canvas,image){
     gl.activeTexture(gl.TEXTURE3)
     gl.generateMipmap(gl.TEXTURE_2D)
     const f=use(lake)
-    if(mode===1)gl.uniform2fv(f.feet,feet[n])
+    gl.uniform3fv(f.contacts,pose.contacts)
     gl.uniform4fv(f.rings,env.rings)
     gl.uniform4fv(f.streak,env.streak)
     gl.drawArrays(gl.TRIANGLES,0,3)
