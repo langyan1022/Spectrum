@@ -70,7 +70,7 @@ async function prepare(frame,theme,mode,updateCalls,hooks){
     actionLabel(){
       if(theme.id==='galaxy'&&fly.getAttribute('aria-pressed')==='true')return '退出穿行'
       if(theme.kind==='infinity'&&!['binary','taiji'].includes(mode))return this.orbiting()?'停止环绕':'环绕'
-      return theme.action
+      return scene.actionName||theme.action
     },
     quiet(hidden,idle){
       doc.body.classList.toggle('clean',hidden)

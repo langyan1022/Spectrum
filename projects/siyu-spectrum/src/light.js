@@ -101,5 +101,15 @@ export function lighting(canvas,U){
     quad.material=composite
     renderer.render(post,camera)
   }
-  return {render,resize,snapshot}
+  // 长镜头中的物体会依次入场。趁首帧前的目标只有 8×8，提前编译并提交一次几何数据。
+  async function warmup(world,camera){
+    renderer.setRenderTarget(levels[0])
+    try{
+      await renderer.compileAsync(world,camera)
+      renderer.render(world,camera)
+    }finally{
+      renderer.setRenderTarget(null)
+    }
+  }
+  return {render,resize,snapshot,warmup}
 }

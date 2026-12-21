@@ -14,15 +14,108 @@
 </p>
 
 <p align="center">
-  <strong>万象声境</strong>　32 个频谱主题 · 18 首配乐<br>
+  <strong>万象声境</strong>　43 个频谱主题 · 18 首配乐<br>
   点击预览，按 <kbd>空格</kbd> 播放或拖入音乐。
 </p>
 
 <p align="center">
-  <a href="#灵兽">灵兽</a>  ✦  <a href="#山河">山河</a>  ✦  <a href="#乐舞">乐舞</a>  ✦  <a href="#星空">星空</a>  ✦  <a href="#奇境">奇境</a>
+  <a href="#星际远征">星际远征</a>  ✦  <a href="#灵兽">灵兽</a>  ✦  <a href="#山河">山河</a>  ✦  <a href="#乐舞">乐舞</a>  ✦  <a href="#星空">星空</a>  ✦  <a href="#奇境">奇境</a>
 </p>
 
+## 星际远征
+
+<p align="center">
+  <a href="https://langyan1022.github.io/Spectrum/#odyssey">
+    <picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/covers/odyssey.jpg"><img width="640" src="./previews/gallery/odyssey.webp" alt="地球从夜色中苏醒，穿过月球碎屑，在木星旁点火远去"></picture><br>
+    <strong>▶ 文明远征</strong>
+  </a><br>
+  <sub>地表亮灯，引擎点火。乘电梯冲出云海，掠过空间站，穿过月球碎屑，随地球驶入银河。</sub>
+</p>
+
+<p align="center">
+  <a href="https://langyan1022.github.io/Spectrum/#j20c">
+    <picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/covers/j20c.jpg"><img width="640" src="./previews/gallery/j20c.webp" alt="银蓝粒子凝成 J-20C，迎面掠镜，双发尾焰与翼尖涡流跟随桶滚和回转"></picture><br>
+    <strong>▶ J-20C · 长空破晓</strong>
+  </a><br>
+  <sub>双发尾焰随低音拉长。迎面掠镜后，翼尖涡流在云海上方画出桶滚、倒转和跃升的轨迹。</sub>
+</p>
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top">
+  <a href="https://langyan1022.github.io/Spectrum/#engines">
+    <picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/covers/engines.jpg"><img width="460" src="./previews/gallery/engines.webp" alt="七组线框支腿托起分瓣喷口，蓝色喷流汇聚，镜头拉远至整颗地球"></picture><br>
+    <strong>▶ 万座引擎 · 地球启航</strong>
+  </a><br>
+  <sub>七组支腿依次亮起，24 道副喷流汇向主束，镜头拉远时万座引擎同时点火</sub>
+</td>
+<td width="50%" align="center" valign="top">
+  <a href="https://langyan1022.github.io/Spectrum/#jupiter">
+    <picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/covers/jupiter.jpg"><img width="460" src="./previews/gallery/jupiter.webp" alt="蓝色的粒子桥接上木星大红斑，激起金色冲击波"></picture><br>
+    <strong>▶ 木星引潮 · 引力深渊</strong>
+  </a><br>
+  <sub>蓝色粒子流从地球卷入木星大红斑，强拍在风眼激起一圈金色冲击波</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top">
+  <a href="https://langyan1022.github.io/Spectrum/#navigator">
+    <picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/covers/navigator.jpg"><img width="460" src="./previews/gallery/navigator.webp" alt="长桁架两侧伸出太阳翼，四圈环舱掠过地球晨昏线，尾部拖着蓝焰"></picture><br>
+    <strong>▶ 领航员 · 星环交响</strong>
+  </a><br>
+  <sub>雷达转向，信号从馈源扫过反射面。两对环舱反向旋转，64 组舷灯逐段点亮</sub>
+</td>
+<td width="50%" align="center" valign="top">
+  <a href="https://langyan1022.github.io/Spectrum/#frost">
+    <picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/covers/frost.jpg"><img width="460" src="./previews/gallery/frost.webp" alt="冰封楼群间，蓝焰破开冰原"></picture><br>
+    <strong>▶ 冰封纪元 · 地脉觉醒</strong>
+  </a><br>
+  <sub>低音照亮脚下的冰缝，发动机顶开冰层，掀起一圈碎冰</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top">
+  <a href="https://langyan1022.github.io/Spectrum/#elevator">
+    <picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/covers/elevator.jpg"><img width="460" src="./previews/gallery/elevator.webp" alt="从海上基座到方舟船坞，宽扁轿厢在其余八部轿厢间穿云升轨，四角锁定灯转绿"></picture><br>
+    <strong>▶ 太空电梯 · 直抵苍穹</strong>
+  </a><br>
+  <sub>九厢沿缆索错身而过，频谱从四角升起。穿越中段，探看顶端配重，最后在方舟船坞锁定。</sub>
+</td>
+<td width="50%" align="center" valign="top">
+  <a href="https://langyan1022.github.io/Spectrum/#luna">
+    <picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/covers/luna.jpg"><img width="460" src="./previews/gallery/luna.webp" alt="橙红裂隙撕开月面，岩块从视野两侧飞过"></picture><br>
+    <strong>▶ 月球危机 · 星陨天倾</strong>
+  </a><br>
+  <sub>月面发动机点火，震波沿月壳扩散。碎石掠过镜头，绕地球成环</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top">
+  <a href="https://langyan1022.github.io/Spectrum/#memory">
+    <picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/covers/memory.jpg"><img width="460" src="./previews/gallery/memory.webp" alt="蓝金双色的双螺旋解开，光点重组成一枚悬浮指纹"></picture><br>
+    <strong>▶ 数字生命 · 意识重构</strong>
+  </a><br>
+  <sub>64 对碱基随频谱闪烁。强拍拆开双螺旋，光点在空中织成一枚指纹</sub>
+</td>
+<td width="50%" align="center" valign="top">
+  <a href="https://langyan1022.github.io/Spectrum/#relay">
+    <picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/covers/relay.jpg"><img width="460" src="./previews/gallery/relay.webp" alt="深海蓝光沿着地球表面汇入城市灯火"></picture><br>
+    <strong>▶ 全球重启 · 文明脉冲</strong>
+  </a><br>
+  <sub>64 条海缆接入中继站，信号升入轨道，卫星和城市接力亮起</sub>
+</td>
+</tr>
+</table>
+
 ## 灵兽
+
+<p align="center">
+  <a href="https://langyan1022.github.io/Spectrum/#sixiang">
+    <picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/covers/sixiang.jpg"><img width="640" src="./previews/gallery/sixiang.webp" alt="二十八宿依次亮起，青龙绕月、白虎展翼踏水，朱雀与玄武一上一下掠过云海"></picture><br>
+    <strong>▶ 四象归元</strong>
+  </a><br>
+  <sub>二十八宿先亮起，星尘聚成四象。青龙绕月，白虎展翼踏水，朱雀凌云，玄武分浪。</sub>
+</p>
 
 <table>
 <tr>
@@ -315,7 +408,7 @@
 
 首次播放前，切换主题会选中对应配乐。开始播放后再换景，同一首歌会接着播放。可以拖入本地音乐，也可以点击文件夹按钮导入。音频只在浏览器内分析。
 
-动图来自播放器实录，部分动作通过互动按钮触发。想听配乐，可以观看 [八景联播](https://github.com/langyan1022/Spectrum/releases/download/v1.0.0/Spirits.mp4) 或浏览 [全部 33 段演示](https://github.com/langyan1022/Spectrum/releases/tag/v1.0.0)。
+动图来自播放器渲染，部分片段加速或通过互动按钮触发。想听配乐，可以观看 [八景联播](https://github.com/langyan1022/Spectrum/releases/download/v1.0.0/Spirits.mp4) 或浏览 [往期配乐演示](https://github.com/langyan1022/Spectrum/releases/tag/v1.0.0)。
 
 使用支持 WebGL 2 的浏览器并开启图形加速。下载离线版后，解压并打开 `Spectrum-main/index.html`。源码构建、原版网页与操作说明见 [使用指南](./GUIDE.md)，三维模型来源见 [素材说明](./projects/wonders-spectrum/CREDITS.md)。
 

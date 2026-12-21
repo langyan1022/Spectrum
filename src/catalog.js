@@ -16,7 +16,7 @@ import horizon from '../projects/siyu-spectrum/music/horizon.mp3'
 import silk from '../projects/siyu-spectrum/music/silk.mp3'
 import orbit from '../projects/siyu-spectrum/music/orbit.mp3'
 import {realms} from '../projects/siyu-spectrum/src/catalog.js'
-import {wonders,spirits} from '../projects/wonders-spectrum/src/catalog.js'
+import {wonders,spirits,expedition} from '../projects/wonders-spectrum/src/catalog.js'
 
 const covers=__SPIRIT_COVERS__
 export const coverFor=id=>covers[id]??'assets/covers/'+id+'.jpg'
@@ -32,6 +32,7 @@ const lingwu={
 export const themes=[
   {id:'galaxy',name:'银河 · 星系漩涡',action:'穿行',track:'tidal',modes:{sun:'日冕',ice:'冰潮',violet:'绛紫'}},
   {id:'tides',name:'星团潮汐',action:'换色',track:'dust',modes:{dusk:'暮光',ice:'冰潮',ember:'余烬'}},
+  ...expedition.map(theme=>({...theme,collection:'expedition',kind:'expedition'})),
   lingwu,
   ...spirits.map(theme=>({...theme,collection:'spirits',kind:'spirits'})),
   ...wonders.map(theme=>({...theme,collection:'wonders'})),

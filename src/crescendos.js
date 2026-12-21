@@ -1,5 +1,5 @@
 // 每 25 毫秒测一次包络。用强拍前后的能量差，区分单个鼓点与整段乐曲的推进。
-export function crescendos(samples,sampleRate){
+export function crescendos(samples,sampleRate,accents){
   const step=Math.round(sampleRate*.025),n=Math.ceil(samples.length/step)
   const amplitude=new Float32Array(n),bass=new Float32Array(n),edge=new Float32Array(n)
   let previous=0,lo=0,body=0
@@ -48,6 +48,16 @@ export function crescendos(samples,sampleRate){
   const lead=Math.min(6,duration*.145)
   const best=candidates.find(p=>p.time>=lead)
   if(!best)return []
+  // 除了稀疏的全曲强段，保留各小节附近的强起音，供连续分镜选择切点。
+  if(accents){
+    const size=Math.max(.28,duration/96),seen=new Set()
+    for(const p of candidates){
+      const slot=Math.floor(p.time/size)
+      if(seen.has(slot)||p.weight<best.weight*.37)continue
+      seen.add(slot)
+      accents.push({time:p.time,power:Math.min(1,p.weight/best.weight)})
+    }
+  }
   for(const p of candidates){
     if(p.time<lead||p.weight<best.weight*.62||events.some(e=>Math.abs(e.time-p.time)<gap))continue
     events.push({time:p.time,power:Math.min(1,p.weight/best.weight)})

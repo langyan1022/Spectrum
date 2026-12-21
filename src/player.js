@@ -128,6 +128,7 @@ function onReady(active){
   const {theme,mode}=active
   if(!selectedThemes().includes(theme))filter('all')
   body.dataset.theme=theme.id
+  body.dataset.collection=theme.collection||''
   body.dataset.mode=mode
   loading.hidden=true
   modes.set(theme.id,mode)
@@ -160,7 +161,9 @@ function select(theme,choice){
 }
 function navigate(){
   const [id,mode]=location.hash.slice(1).split('/')
-  select(themes.find(t=>t.id===id)||themes[0],mode)
+  const theme=themes.find(t=>t.id===id)||themes[0]
+  if(theme.collection==='expedition')filter(theme.collection)
+  select(theme,mode)
 }
 function step(by){
   const group=selectedThemes()
@@ -192,7 +195,15 @@ for(const theme of themes){
   card.dataset.theme=theme.id
   card.style.backgroundImage='url("'+coverFor(theme.id)+'")'
   card.innerHTML='<span></span><svg><use href="#i-check"/></svg>'
-  card.querySelector('span').textContent=theme.name
+  const caption=card.querySelector('span')
+  if(theme.collection==='expedition'&&theme.name.includes(' · ')){
+    const [name,line]=theme.name.split(' · ')
+    const subtitle=document.createElement('small')
+    subtitle.textContent=line
+    caption.append(name,subtitle)
+    card.setAttribute('aria-label',theme.name)
+    card.classList.add('chapter')
+  }else caption.textContent=theme.name
   card.onclick=()=>{select(theme);document.activeElement.blur()}
   $('#cards').append(card)
 }

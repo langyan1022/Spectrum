@@ -2,7 +2,7 @@ import { build } from './projects/yue-spectrum/node_modules/vite/dist/node/index
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import { copyFile, cp, mkdir, readFile } from 'node:fs/promises'
-import { wonders as worlds,spirits } from './projects/wonders-spectrum/src/catalog.js'
+import { wonders as worlds,spirits,expedition } from './projects/wonders-spectrum/src/catalog.js'
 
 const root=fileURLToPath(new URL('.',import.meta.url))
 const pages=process.argv[2]==='--pages'
@@ -20,7 +20,8 @@ if(pages){
 const selected=id=>!requested.length||requested.includes(id)
 const projects=['infinity','dragon','taiji','jian','kunpeng','siyu','feitian','yue','shui','lingwu']
 const wonders=[...worlds,...spirits].map(world=>world.id)
-for(const id of requested) if(!['player','galaxy','tides',...projects,...wonders].includes(id)) throw Error(id)
+const space=expedition.map(theme=>theme.id)
+for(const id of requested) if(!['player','galaxy','tides','expedition',...space,...projects,...wonders].includes(id)) throw Error(id)
 if(selected('galaxy')){
   const output=resolve(outDir,'galaxy')
   await mkdir(output,{recursive:true})
@@ -55,12 +56,13 @@ function bundle(id,entry,name){
     }
   }
 }
-for(const id of [...projects,'lingwu-score','tides',...worlds.map(w=>w.id),'spirits','player']){
-  const included=id==='lingwu-score'?selected('lingwu'):id==='spirits'||id==='player'?withPlayer:selected(id)
+for(const id of [...projects,'lingwu-score','tides',...worlds.map(w=>w.id),'expedition','spirits','player']){
+  const included=id==='lingwu-score'?selected('lingwu'):id==='spirits'||id==='player'?withPlayer:
+    id==='expedition'?selected(id)||requested.some(id=>space.includes(id)):selected(id)
   if(!included)continue
   const folder=id==='dragon'?'dragon-phoenix':id+'-spectrum'
   const source={tides:'src/seeds.js',player:'src/player.js','lingwu-score':'projects/lingwu-spectrum/src/score.js'}
-  const world=wonders.includes(id)||id==='spirits'
+  const world=wonders.includes(id)||id==='spirits'||id==='expedition'
   const entry=resolve(root,world?'projects/wonders-spectrum/src/scene.js':source[id]||'projects/'+folder+'/src/scene.js')
   const name={tides:'starSeeds',player:'Studio','lingwu-score':'LingwuScore'}[id]||'SpectrumScene'
   const alias={}

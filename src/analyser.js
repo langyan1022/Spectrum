@@ -72,6 +72,7 @@ export function createMeter(){
     signal.duration=Number.isFinite(media.duration)?media.duration:0
     signal.bpm=track.bpm||0
     signal.crescendos=track.crescendos
+    signal.accents=track.accents
     sampleCosmos(dt)
     if(signal.playing)analyser.getByteFrequencyData(fft)
     let bass=0,mid=0,air=0,flux=0

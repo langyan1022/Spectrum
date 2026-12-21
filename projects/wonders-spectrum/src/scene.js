@@ -57,26 +57,45 @@ export async function createScene(canvas,onPass){
   const post=lighting(canvas,u)
   const set=rig(scene,camera,u)
   const world=await buildWorld(set,onPass)
+  if(world.warmup){
+    camera.position.z=14
+    u.viewport.value.set(8,8)
+    u.ratio.value=u.pixels.value=1
+    await post.warmup(scene,camera)
+  }
   const state={time:0,path:0,age:100,number:0,bar:0,charge:0,hush:0,surge:0,pulse:0,attack:0}
   const options={response:1,rotation:1}
-  let listening=0,refractory=11,contrast=.08
-  function summon(){
+  let listening=0,refractory=11,contrast=.08,cueAt=null
+  function summon(at=null){
+    cueAt=at
     listening=0;refractory=16
     state.age=0;state.number++
     world.trigger?.(state)
   }
   const input=interaction(canvas,summon)
-  let base=0,revision=-1,fps=0,frames=0,quality=1,armed=true,rate=1,prior=-1
+  let base=0,revision=-1,fps=0,frames=0,quality=1,armed=true,rate=1,prior=-1,score
   function render(dt,a){
+    const restore=world.restore&&(revision!==a.revision||score!==a.crescendos)
     if(revision!==a.revision){
       revision=a.revision
-      if(world.cue!=null||world.timeline){state.age=100;prior=a.position}
+      if(world.cue!=null||world.timeline){state.age=100;prior=a.position;cueAt=null}
       state.bar=a.position*(a.bpm||90)/60
       state.charge=base=0
       listening=0;refractory=11;contrast=.08
       armed=true
     }
     const motion=(reduced.matches?.12:1)*options.rotation
+    // 跳转或波形分析刚完成时，按播放头恢复正在进行的机动。手动触发仍从当前姿态接入。
+    if(restore){
+      score=a.crescendos
+      if(!reduced.matches&&motion>.24){
+        const pose=world.restore(a)
+        state.number=pose.number
+        cueAt=pose.at
+        if(cueAt==null)state.age=100
+        prior=a.position
+      }
+    }
     const level=x=>Math.min(1.32,x*options.response)
     const bass=level(a.bass),mid=level(a.mid),air=level(a.air),kick=level(a.kick)
     const energy=.45*bass+.37*mid+.18*air
@@ -86,7 +105,11 @@ export async function createScene(canvas,onPass){
     state.hush+=((a.playing&&energy<.12?1:0)-state.hush)*dt*1.4
     state.surge*=Math.exp(-dt*1.6)
     state.attack=Math.max(state.attack*Math.exp(-dt*9),a.attack?1:0)
-    state.age+=dt
+    // 预告的强拍使用媒体时钟，暂停、缓冲时保留蓄力。手动触发仍使用动画时钟。
+    if(cueAt!=null&&(a.position<prior-.04||a.position-prior>.69)){
+      cueAt=null;state.age=100
+    }
+    state.age=cueAt==null?state.age+dt:Math.max(0,a.position-cueAt)
     // 比较当前音量和最近数秒的起伏。高动态乐曲保留强拍，平稳乐曲等待下一次明显起音。
     contrast+=(Math.abs(energy-base)-contrast)*(-Math.expm1(-dt*.61))
     if(a.playing&&energy>.036)listening+=dt
@@ -95,7 +118,8 @@ export async function createScene(canvas,onPass){
     const onset=kick>.44&&a.beats[0]<.082||a.attack&&energy>base
     const planned=(world.cue!=null||world.timeline)&&a.crescendos?.length
     if(planned&&!world.timeline&&a.playing&&!reduced.matches&&motion>.24&&state.age>7.1&&a.position>=prior&&a.position-prior<.69){
-      if(a.crescendos.some(e=>e.time-world.cue>prior&&e.time-world.cue<=a.position))summon()
+      const peak=a.crescendos.find(e=>e.time-world.cue>prior&&e.time-world.cue<=a.position)
+      if(peak)summon(peak.time-world.cue)
     }
     prior=a.position
     if(!planned&&ready&&onset&&accent>Math.max(.8,1.78-.064*(listening-refractory))
@@ -139,5 +163,8 @@ export async function createScene(canvas,onPass){
       }
     }
   }
-  return {render,summon,reset:input.reset,speedControl:true,adjust(key,v){options[key]=v}}
+  return {render:(dt,a)=>{render(dt,a);return world.chapter},summon,reset:input.reset,speedControl:true,
+    get sections(){return world.sections},
+    get actionName(){return world.actionName},
+    adjust(key,v){options[key]=v}}
 }

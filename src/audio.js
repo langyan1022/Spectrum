@@ -31,7 +31,10 @@ function timeline(){
     const buffer=await ctx.decodeAudioData(data)
     if(job!==sequence)return
     const samples=buffer.getChannelData(0),length=1800
-    track.crescendos??=crescendos(samples,buffer.sampleRate)
+    if(!track.crescendos){
+      track.accents=[]
+      track.crescendos=crescendos(samples,buffer.sampleRate,track.accents)
+    }
     const stride=Math.max(1,Math.floor(samples.length/length))
     wave=new Float32Array(length)
     let top=0

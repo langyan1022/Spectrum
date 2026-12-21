@@ -105,12 +105,39 @@ dialog::backdrop{background:#01050bcc}
 #cards button[aria-current=true] svg{display:block}
 #gallery .heading{position:sticky;top:-24px;background:#080d17;z-index:1}
 #cards button span{text-wrap:balance}
+#gallery[data-group=expedition] #cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#gallery[data-group=expedition]{width:min(1080px,94vw,max(580px,calc(165dvh - 158px)))}
+#gallery[data-group=expedition] #cards button{aspect-ratio:1.61}
+@media(min-width:651px){
+  #gallery[data-group=expedition] #cards button:is([data-theme=odyssey],[data-theme=j20c]){grid-column:span 2;aspect-ratio:2.94}
+}
+#cards .chapter{container-type:inline-size}
+#cards .chapter span{white-space:nowrap}
+#cards .chapter small{font:inherit}
+#cards .chapter small:before{content:" · "}
+@container (max-width:210px){
+  #cards .chapter small{display:block;color:#f0dcc1;font-size:.8em;letter-spacing:.12em;line-height:1.5}
+  #cards .chapter small:before{content:none}
+}
+#cards button[data-theme=odyssey] span:after{content:'全曲联动';display:block;color:#f6d79e;font:11px/1.6 sans-serif;letter-spacing:.18em}
+@media(max-width:650px){
+  #gallery[data-group=expedition]{width:min(94vw,max(365px,calc(67dvh - 56px)))}
+  #gallery[data-group=expedition] #cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #gallery[data-group=expedition] #cards button{aspect-ratio:1.85}
+  #gallery[data-group=expedition] #filters button{padding-inline:5px}
+  #gallery[data-group=expedition] #cards .chapter{font-size:min(3.82vw,15px)}
+  body[data-collection=expedition] #themes{font-size:clamp(13px,3.57vw,18px);letter-spacing:.02em}
+}
+@media(max-width:405px){
+  #gallery #filters button small{display:none}
+  #gallery .heading #filters button{padding:0 6px}
+}
 @media (min-width:651px) and (min-height:521px){
-  #gallery[data-group=all] #cards:not(:has([data-theme=lingwu])) button:first-child{grid-column:span 2;aspect-ratio:auto}
   #gallery:is([data-group=wonders],[data-group=spirits]) #cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-  #gallery[data-group=spirits] #cards:has([data-theme=lingwu]){grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-  #gallery[data-group=spirits]:has([data-theme=lingwu]){width:min(1040px,93vw,127vh)}
-  #gallery[data-group=spirits] #cards:has([data-theme=lingwu]) button{aspect-ratio:1.86}
+  #gallery[data-group=spirits]{width:min(1060px,93vw,135vh)}
+  #gallery[data-group=spirits] #cards{gap:12px}
+  #gallery[data-group=spirits] #cards button{aspect-ratio:1.68}
+  #gallery[data-group=spirits] #cards button:is([data-theme=lingwu],[data-theme=sixiang]){grid-column:span 2;aspect-ratio:1.88}
 }
 @media (min-width:1051px){
   #gallery[data-group=all] #cards button{padding:10px 12px;font-size:16px}
@@ -150,8 +177,7 @@ dialog::backdrop{background:#01050bcc}
   #queue{bottom:calc(162px + env(safe-area-inset-bottom));max-height:min(66dvh,calc(100dvh - 180px))}
   dialog{padding:12px 15px 20px;width:96vw}
   #cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  #gallery[data-group=all] #cards:not(:has([data-theme=lingwu])) button:first-child{grid-column:span 2;aspect-ratio:2.6}
-  #gallery[data-group=spirits] #cards button[data-theme=lingwu]{grid-column:span 2;aspect-ratio:2.23}
+  #gallery[data-group=all] #cards button:first-child:nth-last-child(odd){grid-column:span 2;aspect-ratio:2.6}
   #cards button{padding:9px;font-size:clamp(13px,3.82vw,16px);letter-spacing:.035em}#cards svg{width:18px;top:7px;right:7px}
   .heading{margin-bottom:8px}h2{font-size:18px}
 }
@@ -171,8 +197,8 @@ dialog::backdrop{background:#01050bcc}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(min-width:1051px){
-  #gallery[data-group=all] #cards{grid-template-columns:repeat(8,minmax(0,1fr));gap:11px}
-  #gallery[data-group=all] #cards button{font-size:clamp(13px,1.12vw,15px);letter-spacing:.02em;padding:9px}
+  #gallery[data-group=all] #cards{display:flex;flex-wrap:wrap;justify-content:center;gap:11px}
+  #gallery[data-group=all] #cards button{flex:0 0 calc((100% - 66px)/7);aspect-ratio:1.72;font-size:clamp(13px,1.12vw,15px);letter-spacing:.02em;padding:9px}
 }
 @media(max-width:480px){
   #gallery h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
