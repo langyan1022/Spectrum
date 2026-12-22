@@ -412,6 +412,12 @@
 
 使用支持 WebGL 2 的浏览器并开启图形加速。下载离线版后，解压并打开 `Spectrum-main/index.html`。源码构建、原版网页与操作说明见 [使用指南](./GUIDE.md)，三维模型来源见 [素材说明](./projects/wonders-spectrum/CREDITS.md)。
 
+## 许可证
+
+万象声境的原创代码、文档和其他原创内容采用 [MIT + NO CLAUDE 许可证（MITNC-1.0）](./LICENSE)。除第 2 条列明的 Anthropic、其关联方等对象外，使用者可以按协议修改、分发和销售原创内容。复制全部或实质性部分时，须保留版权声明、许可声明和第 2 条。再分发、再许可及衍生作品也须遵守第 2 条。
+
+第三方依赖和素材仍适用各自的许可。模型、纹理和动作的来源见[素材说明](./projects/wonders-spectrum/CREDITS.md)和[霓裳飞天的舞蹈素材说明](./projects/feitian-spectrum/README.md#三段舞)。
+
 <p align="center">
   <a href="https://langyan1022.github.io/Spectrum/#galaxy/sun">进入银河</a> ·
   <a href="https://langyan1022.github.io/Spectrum/#heaven">穿过南天门</a> ·

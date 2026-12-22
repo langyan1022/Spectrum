@@ -12,7 +12,9 @@ const requested=process.argv.slice(pages?3:2)
 if(pages){
   if(requested.length)throw Error('在线发布需要构建全部主题')
   await mkdir(outDir,{recursive:true})
-  await copyFile(resolve(root,'index.html'),resolve(site,'index.html'))
+  for(const file of ['index.html','LICENSE']){
+    await copyFile(resolve(root,file),resolve(site,file))
+  }
   for(const file of ['studio.css','frame.css','orbit.svg','covers']){
     await cp(resolve(root,'assets',file),resolve(outDir,file),{recursive:true})
   }
